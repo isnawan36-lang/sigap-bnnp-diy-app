@@ -1,0 +1,172 @@
+import base64
+from pathlib import Path
+import streamlit as st
+from supabase import create_client, Client
+
+SUPABASE_URL = "https://dgtsaqfwluqpjvohhxar.supabase.co"
+SUPABASE_KEY = "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa"
+
+try:
+    supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+except Exception as e:
+    st.error(f"Gagal inisialisasi Supabase: {e}")
+
+st.set_page_config(page_title="Panel Admin - SIGAP BNNP DIY", layout="wide")
+
+if "admin_logged_in" not in st.session_state:
+    st.session_state.admin_logged_in = False
+
+
+def get_base64_image(image_path):
+    img_bytes = Path(image_path).read_bytes()
+    return base64.b64encode(img_bytes).decode()
+
+
+def render_chat_box(responden_id):
+    res = supabase.table("konsultasi").select("*").eq("responden_id", responden_id).order("created_at", desc=False).execute()
+    messages = res.data
+
+    chat_container = st.container(height=350)
+    with chat_container:
+        if not messages:
+            st.info("Belum ada riwayat percakapan.")
+        for msg in messages:
+            role = "user" if msg["sender"] == "responden" else "assistant"
+            name_label = "Responden" if msg["sender"] == "responden" else "Admin BNNP"
+            with st.chat_message(role):
+                st.write(f"**{name_label}:** {msg['pesan']}")
+
+    prompt = st.chat_input("Tulis balasan konsultasi di sini...")
+    if prompt:
+        supabase.table("konsultasi").insert({
+            "responden_id": responden_id,
+            "sender": "admin",
+            "pesan": prompt
+        }).execute()
+        st.rerun()
+
+
+if not st.session_state.admin_logged_in:
+    st.title("🔒 Login Admin BNNP")
+    username_admin = st.text_input("Username Admin")
+    password_admin = st.text_input("Password Admin", type="password")
+
+    if st.button("Login Admin", use_container_width=True):
+        if username_admin == "admin" and password_admin == "admin123":
+            st.session_state.admin_logged_in = True
+            st.success("Login Admin Berhasil!")
+            st.rerun()
+        else:
+            st.error("Username atau Password Admin salah!")
+else:
+    st.markdown(
+        """
+        <style>
+            /* Area konten utama biru tua sedikit lebih terang */
+            .stApp,
+            [data-testid="stAppViewContainer"] {
+                background-color: #0f2c52 !important;
+                color: #ffffff !important;
+            }
+            /* Sidebar admin biru tua lebih pekat agar kontras */
+            [data-testid="stSidebar"] {
+                background-color: #071b33 !important;
+                color: #ffffff !important;
+                border-right: 1px solid #1e3f6b;
+            }
+            [data-testid="stHeader"] {
+                background-color: #0f2c52 !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span, .stApp div {
+                color: #ffffff;
+            }
+            .sigap-title {
+                color: #ffffff !important;
+            }
+            .sigap-subtitle {
+                color: #cbd5e1 !important;
+            }
+            [data-testid="stSidebar"] button {
+                background-color: #134074 !important;
+                color: #ffffff !important;
+                border: 1px solid #3a7ca5 !important;
+            }
+            [data-testid="stSidebar"] button:hover {
+                background-color: #1d5ca3 !important;
+                color: #ffffff !important;
+                border: 1px solid #81c3d7 !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    logo_base64 = get_base64_image("logo.png")
+
+    with st.sidebar:
+        st.markdown(
+            f"""
+            <div style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                margin-bottom: 1.2rem;
+            ">
+                <img src="data:image/png;base64,{logo_base64}" width="110" style="margin-bottom: 0.5rem;" />
+                <div style="font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: #ffffff;">
+                    Admin BNNP DIY
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button("Logout Admin", use_container_width=True):
+            st.session_state.admin_logged_in = False
+            st.rerun()
+
+    st.markdown(
+        """
+        <div style="margin-bottom: 1rem;">
+            <h1 class="sigap-title" style="margin-bottom: 0.2rem;">SIGAP BNNP DIY</h1>
+            <p class="sigap-subtitle" style="font-size: 1.05rem; margin-top: 0;">
+                Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
+
+    with tab1:
+        st.subheader("Daftar Responden Terdaftar")
+        res_user = supabase.table("responden").select("id, nama, nik, no_hp, alamat, created_at").execute()
+        if res_user.data:
+            st.dataframe(res_user.data, use_container_width=True)
+        else:
+            st.info("Belum ada responden yang terdaftar.")
+
+    with tab2:
+        st.subheader("Daftar Hasil Skrining Responden")
+        res_skrining = supabase.table("hasil_skrining").select("*").order("tanggal", desc=True).execute()
+        if res_skrining.data:
+            st.dataframe(res_skrining.data, use_container_width=True)
+        else:
+            st.info("Belum ada riwayat pengisian kuisioner.")
+
+    with tab3:
+        st.subheader("Balas Chat Konsultasi")
+        res_user = supabase.table("responden").select("id, nama, nik").execute()
+        responden_list = res_user.data
+
+        if responden_list:
+            options = {f"{r['nama']} (NIK: {r['nik']})": r["id"] for r in responden_list}
+            selected_label = st.selectbox("Pilih Responden untuk berkonsultasi:", list(options.keys()))
+            selected_id = options[selected_label]
+
+            st.divider()
+            render_chat_box(selected_id)
+        else:
+            st.info("Belum ada responden terdaftar untuk melakukan konsultasi.")
