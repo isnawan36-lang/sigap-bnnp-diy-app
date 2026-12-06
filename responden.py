@@ -31,7 +31,9 @@ def baca_secret(nama: str, fallback: str) -> str:
 SUPABASE_URL = baca_secret(
     "SUPABASE_URL", "https://dgtsaqfwluqpjvohhxar.supabase.co"
 )
-SUPABASE_KEY = baca_secret("SUPABASE_KEY", "ANON-PUBLIC-KEY-ANDA")
+SUPABASE_KEY = baca_secret(
+    "SUPABASE_KEY", "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa"
+)
 
 
 @st.cache_resource
