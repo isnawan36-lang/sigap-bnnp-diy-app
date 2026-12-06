@@ -1,7 +1,7 @@
 import base64
 from pathlib import Path
 import streamlit as st
-from supabase import create_client, Client
+from supabase import Client, create_client
 
 SUPABASE_URL = "https://dgtsaqfwluqpjvohhxar.supabase.co"
 SUPABASE_KEY = "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa"
@@ -18,32 +18,51 @@ if "admin_logged_in" not in st.session_state:
 
 
 def get_base64_image(image_path):
-    img_bytes = Path(image_path).read_bytes()
+    p = Path(image_path)
+    if not p.exists():
+        return ""
+    img_bytes = p.read_bytes()
     return base64.b64encode(img_bytes).decode()
 
 
 def render_chat_box(responden_id):
-    res = supabase.table("konsultasi").select("*").eq("responden_id", responden_id).order("created_at", desc=False).execute()
-    messages = res.data
+    try:
+        res = (
+            supabase.table("konsultasi")
+            .select("*")
+            .eq("responden_id", responden_id)
+            .order("created_at", desc=False)
+            .execute()
+        )
+        messages = res.data or []
+    except Exception as e:
+        st.error(f"Gagal memuat riwayat percakapan: {e}")
+        messages = []
 
     chat_container = st.container(height=350)
     with chat_container:
         if not messages:
             st.info("Belum ada riwayat percakapan.")
         for msg in messages:
-            role = "user" if msg["sender"] == "responden" else "assistant"
-            name_label = "Responden" if msg["sender"] == "responden" else "Admin BNNP"
+            sender = msg.get("sender") or msg.get("pengirim") or "responden"
+            role = "user" if sender == "responden" else "assistant"
+            name_label = "Responden" if sender == "responden" else "Admin BNNP"
+            isi_pesan = msg.get("pesan") or msg.get("message") or ""
             with st.chat_message(role):
-                st.write(f"**{name_label}:** {msg['pesan']}")
+                st.write(f"**{name_label}:** {isi_pesan}")
 
-    prompt = st.chat_input("Tulis balasan konsultasi di sini...")
-    if prompt:
-        supabase.table("konsultasi").insert({
-            "responden_id": responden_id,
-            "sender": "admin",
-            "pesan": prompt
-        }).execute()
-        st.rerun()
+    prompt = st.chat_input("Tulis balasan konsultasi di sini...", key=f"chat_admin_{responden_id}")
+    if prompt and prompt.strip():
+        try:
+            supabase.table("konsultasi").insert({
+                "responden_id": responden_id,
+                "sender": "admin",
+                "pengirim": "admin",
+                "pesan": prompt.strip(),
+            }).execute()
+            st.rerun()
+        except Exception as e:
+            st.error(f"Gagal mengirim balasan: {e}")
 
 
 if not st.session_state.admin_logged_in:
@@ -77,7 +96,7 @@ else:
             [data-testid="stHeader"] {
                 background-color: #0f2c52 !important;
             }
-            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span, .stApp div {
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #ffffff;
             }
             .sigap-title {
@@ -95,6 +114,31 @@ else:
                 background-color: #1d5ca3 !important;
                 color: #ffffff !important;
                 border: 1px solid #81c3d7 !important;
+            }
+            /* Kontras jelas untuk kotak input chat admin */
+            [data-testid="stChatInput"],
+            [data-testid="stChatInput"] > div,
+            [data-testid="stChatInput"] div[data-baseweb="textarea"] {
+                background-color: #102a4c !important;
+                color: #f8fafc !important;
+                border-color: #3a7ca5 !important;
+            }
+            [data-testid="stChatInput"] textarea,
+            [data-testid="stChatInput"] input {
+                color: #f8fafc !important;
+                -webkit-text-fill-color: #f8fafc !important;
+                background-color: #102a4c !important;
+                caret-color: #ffffff !important;
+            }
+            [data-testid="stChatInput"] textarea::placeholder,
+            [data-testid="stChatInput"] input::placeholder {
+                color: #94a3b8 !important;
+                -webkit-text-fill-color: #94a3b8 !important;
+                opacity: 1 !important;
+            }
+            [data-testid="stChatInputSubmitButton"] button {
+                color: #ffffff !important;
+                background-color: #1d5ca3 !important;
             }
         </style>
         """,
@@ -159,7 +203,7 @@ else:
     with tab3:
         st.subheader("Balas Chat Konsultasi")
         res_user = supabase.table("responden").select("id, nama, nik").execute()
-        responden_list = res_user.data
+        responden_list = res_user.data or []
 
         if responden_list:
             options = {f"{r['nama']} (NIK: {r['nik']})": r["id"] for r in responden_list}
