@@ -1,12 +1,10 @@
 import base64
-from datetime import datetime, timedelta
+from datetime import datetime
 import os
 from pathlib import Path
 import time
-import extra_streamlit_components as stx
 import streamlit as st
 from supabase import Client, create_client
-
 
 st.set_page_config(
     page_title="SIGAP BNNP DIY - Responden",
@@ -36,11 +34,6 @@ def init_supabase() -> Client:
 
 supabase = init_supabase()
 
-
-cookie_manager = stx.CookieManager(key="sigap_responden_cookie_mgr")
-RESPONDER_COOKIE_NAME = "sigap_responden_nik"
-
-
 st.markdown(
     """
 <style>
@@ -56,43 +49,43 @@ st.markdown(
         gap: 20px;
     }
     .header-banner img.bnn-logo {
-        width: 180px;
-        height: 180px;
+        width: 140px;
+        height: 140px;
         object-fit: contain;
         flex-shrink: 0;
     }
     .header-banner-text {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 0px;
     }
     .header-banner h1 {
         margin: 0;
-        font-size: 2.8rem;
-        line-height: 1.15;
+        font-size: 2.4rem;
+        line-height: 1.08;
         color: #ffffff;
     }
     .header-subtitle {
         margin: 0;
         color: #e2e8f0;
-        font-size: 1.96rem;
-        line-height: 1.3;
+        font-size: 1.35rem;
+        line-height: 1.2;
     }
     .header-address {
-        margin: 3px 0 0 0;
+        margin: 2px 0 0 0;
         color: #cbd5e1;
-        font-size: 0.86rem;
-        line-height: 1.3;
+        font-size: 0.88rem;
+        line-height: 1.25;
     }
     .header-contacts {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 16px;
-        margin-top: 5px;
+        margin-top: 3px;
         color: #e2e8f0;
-        font-size: 0.86rem;
-        line-height: 1.3;
+        font-size: 0.88rem;
+        line-height: 1.25;
     }
     .contact-item {
         display: inline-flex;
@@ -196,42 +189,10 @@ def tampilkan_banner():
     )
 
 
-
 def simpan_sesi_responden(user_data: dict):
-    nik_bersih = str(user_data.get("nik") or "").strip()
     st.session_state["responden_data"] = user_data
     st.session_state["is_logged_in"] = True
     st.session_state["just_logged_out"] = False
-
-    if nik_bersih:
-        try:
-            st.query_params["resp_nik"] = nik_bersih
-        except Exception:
-            pass
-        try:
-            expires = datetime.utcnow() + timedelta(days=7)
-            cookie_manager.set(
-                RESPONDER_COOKIE_NAME,
-                nik_bersih,
-                expires_at=expires,
-                key="set_cookie_login",
-            )
-        except Exception:
-            pass
-
-
-def hapus_cookie_aman(nama_cookie: str):
-    try:
-        cookie_manager.delete(nama_cookie, key="del_cookie_logout")
-    except TypeError:
-        try:
-            cookie_manager.delete(nama_cookie)
-        except Exception:
-            pass
-    except KeyError:
-        pass
-    except Exception:
-        pass
 
 
 def logout_responden():
@@ -240,13 +201,6 @@ def logout_responden():
     st.session_state["responden_data"] = None
     st.session_state["auth_mode"] = "login"
     st.session_state.pop("hasil_skrining_terakhir", None)
-    try:
-        if "resp_nik" in st.query_params:
-            del st.query_params["resp_nik"]
-    except Exception:
-        pass
-    hapus_cookie_aman(RESPONDER_COOKIE_NAME)
-
 
 
 if "is_logged_in" not in st.session_state:
@@ -257,43 +211,6 @@ if "auth_mode" not in st.session_state:
     st.session_state.auth_mode = "login"
 if "just_logged_out" not in st.session_state:
     st.session_state.just_logged_out = False
-
-if not st.session_state.is_logged_in and not st.session_state.just_logged_out:
-    nik_kandidat = None
-    sumber = None
-
-    try:
-        qp_nik = st.query_params.get("resp_nik")
-        if qp_nik:
-            nik_kandidat = str(qp_nik).strip()
-            sumber = "qp"
-    except Exception:
-        pass
-
-    if not nik_kandidat:
-        try:
-            saved_nik = cookie_manager.get(cookie=RESPONDER_COOKIE_NAME)
-            if saved_nik:
-                nik_kandidat = str(saved_nik).strip()
-                sumber = "cookie"
-        except Exception:
-            pass
-
-    if nik_kandidat:
-        try:
-            res = supabase.table("responden").select("*").eq("nik", nik_kandidat).limit(1).execute()
-            if res.data:
-                st.session_state.responden_data = res.data[0]
-                st.session_state.is_logged_in = True
-                try:
-                    st.query_params["resp_nik"] = nik_kandidat
-                except Exception:
-                    pass
-                if sumber == "cookie":
-                    st.rerun()
-        except Exception:
-            pass
-
 
 
 def tampilkan_halaman_auth():
@@ -424,11 +341,9 @@ def tampilkan_halaman_auth():
                 st.rerun()
 
 
-
 def tampilkan_dashboard_responden():
     user = st.session_state.responden_data
 
-    
     with st.sidebar:
         st.markdown("### Informasi Peserta")
         st.write(f"**Nama:** {user.get('nama', '-')}")
@@ -441,18 +356,15 @@ def tampilkan_dashboard_responden():
             logout_responden()
             st.rerun()
 
-    
     tampilkan_banner()
 
     tab_skrining, tab_konsultasi = st.tabs(
         ["📋 Kuesioner Skrining", "💬 Konsultasi Klinik Seger Waras"]
     )
 
-    
     with tab_skrining:
         total_score = 0
 
-        
         st.subheader("Riwayat Penggunaan Zat")
         st.info("Pernahkah anda menggunakan zat berikut (di luar alasan medis)?")
 
@@ -478,7 +390,6 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        
         st.subheader("Frekuensi Penggunaan (3 Bulan Terakhir)")
 
         freq_map = {
@@ -505,7 +416,6 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        
         st.subheader("Dampak dan Masalah")
 
         questions_b3 = [
@@ -579,7 +489,6 @@ def tampilkan_dashboard_responden():
                 except Exception as e:
                     st.error(f"Gagal menyimpan ke database: {e}")
 
-    
     with tab_konsultasi:
         st.subheader("Ruang Konsultasi BNNP DIY")
 
@@ -623,7 +532,6 @@ def tampilkan_dashboard_responden():
                 st.rerun()
             except Exception as e:
                 st.error(f"Gagal mengirim pesan: {e}")
-
 
 
 if st.session_state.is_logged_in and st.session_state.responden_data:
