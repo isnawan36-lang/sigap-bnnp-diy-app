@@ -257,7 +257,7 @@ def tampilkan_halaman_auth():
 
     with col_tengah:
         if st.session_state.auth_mode == "login":
-            st.subheader("Masuk Akun Responden")
+            st.subheader("Masuk Portal Skrining")
             with st.form("form_login_responden"):
                 nik_login = st.text_input("NIK (16 Digit)", max_chars=16, placeholder="Masukkan NIK Anda")
                 password_login = st.text_input("Kata Sandi", type="password", placeholder="Masukkan kata sandi")
@@ -298,7 +298,7 @@ def tampilkan_halaman_auth():
             st.markdown("</div>", unsafe_allow_html=True)
 
         elif st.session_state.auth_mode == "daftar":
-            st.subheader("Pendaftaran Responden Baru")
+            st.subheader("Registrasi Akun")
             with st.form("form_daftar_responden"):
                 nama = st.text_input("Nama Lengkap", placeholder="Contoh: Raja Jatmiko")
                 nik = st.text_input("NIK (16 Digit)", max_chars=16, placeholder="3402xxxxxxxxxxxx")
@@ -382,9 +382,9 @@ def tampilkan_halaman_auth():
 def tampilkan_dashboard_responden():
     user = st.session_state.responden_data
 
-    # --- SIDEBAR PROFIL RESPONDEN ---
+    
     with st.sidebar:
-        st.markdown("### Profil Responden")
+        st.markdown("### Data Peserta Skrining")
         st.write(f"**Nama:** {user.get('nama', '-')}")
         st.write(f"**NIK:** {user.get('nik', '-')}")
         st.write(f"**No. HP:** {user.get('no_hp', '-')}")
@@ -535,7 +535,7 @@ def tampilkan_dashboard_responden():
 
     
     with tab_konsultasi:
-        st.subheader("Layanan Konsultasi Rahasia dengan Petugas BNNP DIY")
+        st.subheader("Ruang Konsultasi BNNP DIY")
 
         try:
             riwayat = (
