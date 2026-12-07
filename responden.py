@@ -7,9 +7,7 @@ import extra_streamlit_components as stx
 import streamlit as st
 from supabase import Client, create_client
 
-# ==========================================
-# 1. KONFIGURASI HALAMAN & SUPABASE
-# ==========================================
+
 st.set_page_config(
     page_title="SIGAP BNNP DIY - Responden",
     page_icon="🛡️",
@@ -38,13 +36,11 @@ def init_supabase() -> Client:
 
 supabase = init_supabase()
 
-# Inisialisasi Cookie Manager
+
 cookie_manager = stx.CookieManager(key="sigap_responden_cookie_mgr")
 RESPONDER_COOKIE_NAME = "sigap_responden_nik"
 
-# ==========================================
-# 2. CSS STYLING & LOGO BNN
-# ==========================================
+
 st.markdown(
     """
 <style>
@@ -60,8 +56,8 @@ st.markdown(
         gap: 20px;
     }
     .header-banner img.bnn-logo {
-        width: 64px;
-        height: 64px;
+        width: 180px;
+        height: 180px;
         object-fit: contain;
         flex-shrink: 0;
     }
@@ -72,14 +68,14 @@ st.markdown(
     }
     .header-banner h1 {
         margin: 0;
-        font-size: 1.8rem;
+        font-size: 2.8rem;
         line-height: 1.15;
         color: #ffffff;
     }
     .header-subtitle {
         margin: 0;
         color: #e2e8f0;
-        font-size: 0.96rem;
+        font-size: 1.96rem;
         line-height: 1.3;
     }
     .header-address {
@@ -200,9 +196,7 @@ def tampilkan_banner():
     )
 
 
-# ==========================================
-# 3. FUNGSI HELPER COOKIE & SESI AMAN
-# ==========================================
+
 def simpan_sesi_responden(user_data: dict):
     nik_bersih = str(user_data.get("nik") or "").strip()
     st.session_state["responden_data"] = user_data
@@ -254,9 +248,7 @@ def logout_responden():
     hapus_cookie_aman(RESPONDER_COOKIE_NAME)
 
 
-# ==========================================
-# 4. RESTORE SESI DARI QUERY PARAMS / COOKIE
-# ==========================================
+
 if "is_logged_in" not in st.session_state:
     st.session_state.is_logged_in = False
 if "responden_data" not in st.session_state:
@@ -303,9 +295,7 @@ if not st.session_state.is_logged_in and not st.session_state.just_logged_out:
             pass
 
 
-# ==========================================
-# 5. HALAMAN LOGIN / REGISTRASI / LUPA SANDI
-# ==========================================
+
 def tampilkan_halaman_auth():
     tampilkan_banner()
 
@@ -434,13 +424,11 @@ def tampilkan_halaman_auth():
                 st.rerun()
 
 
-# ==========================================
-# 6. HALAMAN UTAMA RESPONDEN (SKRINING & CHAT)
-# ==========================================
+
 def tampilkan_dashboard_responden():
     user = st.session_state.responden_data
 
-    # --- SIDEBAR PROFIL RESPONDEN ---
+    
     with st.sidebar:
         st.markdown("### Informasi Peserta")
         st.write(f"**Nama:** {user.get('nama', '-')}")
@@ -453,18 +441,18 @@ def tampilkan_dashboard_responden():
             logout_responden()
             st.rerun()
 
-    # --- HEADER BANNER ---
+    
     tampilkan_banner()
 
     tab_skrining, tab_konsultasi = st.tabs(
         ["📋 Kuesioner Skrining", "💬 Konsultasi Klinik Seger Waras"]
     )
 
-    # --- TAB 1: KUESIONER SKRINING (SESUAI skripsimiko2.py) ---
+    
     with tab_skrining:
         total_score = 0
 
-        # --- RIWAYAT PENGGUNAAN ---
+        
         st.subheader("Riwayat Penggunaan Zat")
         st.info("Pernahkah anda menggunakan zat berikut (di luar alasan medis)?")
 
@@ -490,7 +478,7 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        # --- FREKUENSI PENGGUNAAN (3 BULAN TERAKHIR) ---
+        
         st.subheader("Frekuensi Penggunaan (3 Bulan Terakhir)")
 
         freq_map = {
@@ -517,7 +505,7 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        # --- DAMPAK DAN MASALAH ---
+        
         st.subheader("Dampak dan Masalah")
 
         questions_b3 = [
@@ -591,7 +579,7 @@ def tampilkan_dashboard_responden():
                 except Exception as e:
                     st.error(f"Gagal menyimpan ke database: {e}")
 
-    # --- TAB 2: KONSULTASI ADMIN ---
+    
     with tab_konsultasi:
         st.subheader("Ruang Konsultasi BNNP DIY")
 
@@ -637,9 +625,7 @@ def tampilkan_dashboard_responden():
                 st.error(f"Gagal mengirim pesan: {e}")
 
 
-# ==========================================
-# 7. ROUTING UTAMA
-# ==========================================
+
 if st.session_state.is_logged_in and st.session_state.responden_data:
     tampilkan_dashboard_responden()
 else:
