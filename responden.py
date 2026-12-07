@@ -60,8 +60,8 @@ st.markdown(
         gap: 18px;
     }
     .header-banner img.bnn-logo {
-        width: 70px;
-        height: 70px;
+        width: 80px;
+        height: 80px;
         object-fit: contain;
         flex-shrink: 0;
     }
