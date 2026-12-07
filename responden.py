@@ -62,11 +62,11 @@ st.markdown(
     }
     .header-banner h1 {
         margin: 0;
-        font-size: 1.8rem;
+        font-size: 2.8rem;
         color: #ffffff;
     }
     .header-banner p {
-        margin: 0.3rem 0 0 0;
+        margin: 0.1rem 0 0 0;
         color: #cbd5e1;
         font-size: 0.95rem;
     }
