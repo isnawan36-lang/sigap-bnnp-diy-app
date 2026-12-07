@@ -21,7 +21,11 @@ try:
 except Exception as e:
     st.error(f"Gagal inisialisasi Supabase: {e}")
 
-st.set_page_config(page_title="Panel Admin - SIGAP BNNP DIY", layout="wide")
+st.set_page_config(
+    page_title="Panel Admin - SIGAP BNNP DIY",
+    page_icon="🛡️",
+    layout="wide",
+)
 
 if "admin_logged_in" not in st.session_state:
     st.session_state.admin_logged_in = False
@@ -31,12 +35,112 @@ if "admin_logged_out" not in st.session_state:
 cookie_manager = stx.CookieManager(key="sigap_admin_cookie_mgr")
 
 
-def get_base64_image(image_path):
-    p = Path(image_path)
-    if not p.exists():
-        return ""
-    img_bytes = p.read_bytes()
-    return base64.b64encode(img_bytes).decode()
+def cari_logo_bnn() -> str | None:
+    base_dir = Path(__file__).resolve().parent
+    kandidat_relatif = [
+        "logo_bnn.png",
+        "logo_bnn.jpg",
+        "logo_bnn.jpeg",
+        "bnn.png",
+        "bnn.jpg",
+        "logo.png",
+        "logo.jpg",
+        "assets/logo_bnn.png",
+        "assets/bnn.png",
+        "assets/logo.png",
+        "images/logo_bnn.png",
+        "images/bnn.png",
+    ]
+    for rel in kandidat_relatif:
+        p = base_dir / rel
+        if p.exists() and p.is_file():
+            return str(p)
+
+    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+        for p in base_dir.rglob(ext):
+            nama_file = p.stem.lower()
+            if "bnn" in nama_file or "logo" in nama_file:
+                return str(p)
+    return None
+
+
+@st.cache_data
+def muat_logo_base64() -> tuple[str | None, str]:
+    logo_path = cari_logo_bnn()
+    if not logo_path:
+        return None, "png"
+    ext = Path(logo_path).suffix.lower().lstrip(".")
+    mime_ext = "jpeg" if ext == "jpg" else (ext or "png")
+    try:
+        img_bytes = Path(logo_path).read_bytes()
+        return base64.b64encode(img_bytes).decode("utf-8"), mime_ext
+    except Exception:
+        return None, "png"
+
+
+def tampilkan_banner_login():
+    st.markdown(
+        """
+        <style>
+            .admin-login-banner {
+                background: linear-gradient(135deg, #0a2342 0%, #163a6c 100%);
+                padding: 1.5rem 2rem;
+                border-radius: 12px;
+                color: #ffffff;
+                margin-bottom: 1.5rem;
+                border-left: 6px solid #3b82f6;
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+            .admin-login-banner img.bnn-logo {
+                width: 58px;
+                height: 58px;
+                object-fit: contain;
+                flex-shrink: 0;
+            }
+            .admin-login-banner h1 {
+                margin: 0;
+                font-size: 1.8rem;
+                color: #ffffff;
+            }
+            .admin-login-banner p {
+                margin: 0.3rem 0 0 0;
+                color: #cbd5e1;
+                font-size: 0.95rem;
+            }
+            .admin-login-card-title {
+                margin-bottom: 0.25rem;
+                font-weight: 700;
+            }
+            .admin-login-card-sub {
+                color: #64748b;
+                font-size: 0.9rem;
+                margin-bottom: 1rem;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    b64_img, mime_ext = muat_logo_base64()
+    if b64_img:
+        logo_html = f'<img class="bnn-logo" src="data:image/{mime_ext};base64,{b64_img}" alt="Logo BNN">'
+    else:
+        logo_html = '<img class="bnn-logo" src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png" alt="Logo BNN">'
+
+    st.markdown(
+        f"""
+        <div class="admin-login-banner">
+            {logo_html}
+            <div>
+                <h1>SIGAP BNNP DIY</h1>
+                <p>Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def set_admin_session():
@@ -167,17 +271,27 @@ def render_chat_box(responden_id, responden_nik, responden_nama=""):
 restore_admin_session()
 
 if not st.session_state.admin_logged_in:
-    st.title("🔒 Login Admin BNNP")
-    username_admin = st.text_input("Username Admin")
-    password_admin = st.text_input("Password Admin", type="password")
+    tampilkan_banner_login()
 
-    if st.button("Login Admin", use_container_width=True):
-        if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
-            set_admin_session()
-            st.success("Login Admin Berhasil!")
-            st.rerun()
-        else:
-            st.error("Username atau Password Admin salah!")
+    _, col_tengah, _ = st.columns([1, 1.4, 1])
+    with col_tengah:
+        st.subheader("Masuk Panel Admin")
+        st.markdown(
+            "<div class='admin-login-card-sub'>Akses khusus petugas BNNP DIY untuk pemantauan skrining dan konsultasi.</div>",
+            unsafe_allow_html=True,
+        )
+        with st.form("form_login_admin"):
+            username_admin = st.text_input("Username Admin", placeholder="Masukkan username admin")
+            password_admin = st.text_input("Password Admin", type="password", placeholder="Masukkan password admin")
+            submit_admin = st.form_submit_button("Login Admin", type="primary", use_container_width=True)
+
+        if submit_admin:
+            if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
+                set_admin_session()
+                st.success("Login Admin Berhasil!")
+                st.rerun()
+            else:
+                st.error("Username atau Password Admin salah!")
 else:
     st.markdown(
         """
@@ -246,7 +360,7 @@ else:
         unsafe_allow_html=True,
     )
 
-    logo_base64 = get_base64_image("logo.png")
+    logo_base64, _ = muat_logo_base64()
 
     with st.sidebar:
         st.markdown(
