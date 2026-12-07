@@ -1,10 +1,20 @@
 import base64
+from datetime import datetime, timedelta
+import hashlib
 from pathlib import Path
+import extra_streamlit_components as stx
 import streamlit as st
 from supabase import Client, create_client
 
 SUPABASE_URL = "https://dgtsaqfwluqpjvohhxar.supabase.co"
 SUPABASE_KEY = "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa"
+
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "admin123"
+ADMIN_COOKIE_NAME = "sigap_bnnp_admin_session"
+ADMIN_SESSION_TOKEN = hashlib.sha256(
+    f"sigap-bnnp-diy-admin|{ADMIN_USERNAME}|{ADMIN_PASSWORD}".encode("utf-8")
+).hexdigest()
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -15,6 +25,10 @@ st.set_page_config(page_title="Panel Admin - SIGAP BNNP DIY", layout="wide")
 
 if "admin_logged_in" not in st.session_state:
     st.session_state.admin_logged_in = False
+if "admin_logged_out" not in st.session_state:
+    st.session_state.admin_logged_out = False
+
+cookie_manager = stx.CookieManager(key="sigap_admin_cookie_mgr")
 
 
 def get_base64_image(image_path):
@@ -23,6 +37,64 @@ def get_base64_image(image_path):
         return ""
     img_bytes = p.read_bytes()
     return base64.b64encode(img_bytes).decode()
+
+
+def set_admin_session():
+    st.session_state.admin_logged_in = True
+    st.session_state.admin_logged_out = False
+    try:
+        st.query_params["admin_auth"] = ADMIN_SESSION_TOKEN
+    except Exception:
+        pass
+    try:
+        expires = datetime.utcnow() + timedelta(days=7)
+        cookie_manager.set(
+            ADMIN_COOKIE_NAME,
+            ADMIN_SESSION_TOKEN,
+            expires_at=expires,
+            key="set_admin_auth_cookie",
+        )
+    except Exception:
+        pass
+
+
+def clear_admin_session():
+    st.session_state.admin_logged_in = False
+    st.session_state.admin_logged_out = True
+    try:
+        if "admin_auth" in st.query_params:
+            del st.query_params["admin_auth"]
+    except Exception:
+        pass
+    try:
+        cookie_manager.delete(ADMIN_COOKIE_NAME, key="del_admin_auth_cookie")
+    except Exception:
+        pass
+
+
+def restore_admin_session():
+    if st.session_state.admin_logged_in or st.session_state.admin_logged_out:
+        return
+
+    try:
+        qp_token = st.query_params.get("admin_auth")
+        if qp_token == ADMIN_SESSION_TOKEN:
+            st.session_state.admin_logged_in = True
+            return
+    except Exception:
+        pass
+
+    try:
+        cookie_token = cookie_manager.get(ADMIN_COOKIE_NAME)
+        if cookie_token == ADMIN_SESSION_TOKEN:
+            st.session_state.admin_logged_in = True
+            try:
+                st.query_params["admin_auth"] = ADMIN_SESSION_TOKEN
+            except Exception:
+                pass
+            st.rerun()
+    except Exception:
+        pass
 
 
 def ambil_semua_konsultasi():
@@ -92,14 +164,16 @@ def render_chat_box(responden_id, responden_nik, responden_nama=""):
             st.error(f"Gagal mengirim balasan: {e}")
 
 
+restore_admin_session()
+
 if not st.session_state.admin_logged_in:
     st.title("🔒 Login Admin BNNP")
     username_admin = st.text_input("Username Admin")
     password_admin = st.text_input("Password Admin", type="password")
 
     if st.button("Login Admin", use_container_width=True):
-        if username_admin == "admin" and password_admin == "admin123":
-            st.session_state.admin_logged_in = True
+        if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
+            set_admin_session()
             st.success("Login Admin Berhasil!")
             st.rerun()
         else:
@@ -194,7 +268,7 @@ else:
             unsafe_allow_html=True,
         )
         if st.button("Logout Admin", use_container_width=True):
-            st.session_state.admin_logged_in = False
+            clear_admin_session()
             st.rerun()
 
     st.markdown(
