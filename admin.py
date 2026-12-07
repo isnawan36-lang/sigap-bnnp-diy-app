@@ -25,12 +25,13 @@ def get_base64_image(image_path):
     return base64.b64encode(img_bytes).decode()
 
 
-def render_chat_box(responden_id):
+def render_chat_box(responden_id, responden_nik, responden_nama=""):
+    nik_bersih = str(responden_nik or "").strip()
     try:
         res = (
             supabase.table("konsultasi")
             .select("*")
-            .eq("responden_id", responden_id)
+            .eq("nik", nik_bersih)
             .order("created_at", desc=False)
             .execute()
         )
@@ -44,22 +45,30 @@ def render_chat_box(responden_id):
         if not messages:
             st.info("Belum ada riwayat percakapan.")
         for msg in messages:
-            sender = msg.get("sender") or msg.get("pengirim") or "responden"
+            sender = (msg.get("sender") or msg.get("pengirim") or "responden").lower()
             role = "user" if sender == "responden" else "assistant"
             name_label = "Responden" if sender == "responden" else "Admin BNNP"
             isi_pesan = msg.get("pesan") or msg.get("message") or ""
             with st.chat_message(role):
                 st.write(f"**{name_label}:** {isi_pesan}")
 
-    prompt = st.chat_input("Tulis balasan konsultasi di sini...", key=f"chat_admin_{responden_id}")
+    prompt = st.chat_input(
+        "Tulis balasan konsultasi di sini...",
+        key=f"chat_admin_{nik_bersih}_{responden_id}",
+    )
     if prompt and prompt.strip():
+        payload = {
+            "nik": nik_bersih,
+            "nama": responden_nama,
+            "sender": "admin",
+            "pengirim": "admin",
+            "pesan": prompt.strip(),
+        }
+        if responden_id is not None:
+            payload["responden_id"] = responden_id
+
         try:
-            supabase.table("konsultasi").insert({
-                "responden_id": responden_id,
-                "sender": "admin",
-                "pengirim": "admin",
-                "pesan": prompt.strip(),
-            }).execute()
+            supabase.table("konsultasi").insert(payload).execute()
             st.rerun()
         except Exception as e:
             st.error(f"Gagal mengirim balasan: {e}")
@@ -206,11 +215,14 @@ else:
         responden_list = res_user.data or []
 
         if responden_list:
-            options = {f"{r['nama']} (NIK: {r['nik']})": r["id"] for r in responden_list}
+            options = {f"{r['nama']} (NIK: {r['nik']})": r for r in responden_list}
             selected_label = st.selectbox("Pilih Responden untuk berkonsultasi:", list(options.keys()))
-            selected_id = options[selected_label]
+            selected_resp = options[selected_label]
+            selected_id = selected_resp.get("id")
+            selected_nik = selected_resp.get("nik")
+            selected_nama = selected_resp.get("nama", "")
 
             st.divider()
-            render_chat_box(selected_id)
+            render_chat_box(selected_id, selected_nik, selected_nama)
         else:
             st.info("Belum ada responden terdaftar untuk melakukan konsultasi.")
