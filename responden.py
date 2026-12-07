@@ -7,6 +7,9 @@ import extra_streamlit_components as stx
 import streamlit as st
 from supabase import Client, create_client
 
+# ==========================================
+# 1. KONFIGURASI HALAMAN & SUPABASE
+# ==========================================
 st.set_page_config(
     page_title="SIGAP BNNP DIY - Responden",
     page_icon="🛡️",
@@ -35,40 +38,70 @@ def init_supabase() -> Client:
 
 supabase = init_supabase()
 
-
+# Inisialisasi Cookie Manager
 cookie_manager = stx.CookieManager(key="sigap_responden_cookie_mgr")
 RESPONDER_COOKIE_NAME = "sigap_responden_nik"
 
-
+# ==========================================
+# 2. CSS STYLING & LOGO BNN
+# ==========================================
 st.markdown(
     """
 <style>
     .header-banner {
         background: linear-gradient(135deg, #0a2342 0%, #163a6c 100%);
-        padding: 1.5rem 2rem;
+        padding: 1.35rem 1.85rem;
         border-radius: 12px;
         color: white;
         margin-bottom: 1.5rem;
         border-left: 6px solid #3b82f6;
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 20px;
     }
     .header-banner img.bnn-logo {
-        width: 180px;
-        height: 180px;
+        width: 64px;
+        height: 64px;
         object-fit: contain;
         flex-shrink: 0;
     }
+    .header-banner-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
     .header-banner h1 {
         margin: 0;
-        font-size: 2.8rem;
+        font-size: 1.8rem;
+        line-height: 1.15;
         color: #ffffff;
     }
-    .header-banner p {
-        margin: 0.1rem 0 0 0;
+    .header-subtitle {
+        margin: 0;
+        color: #e2e8f0;
+        font-size: 0.96rem;
+        line-height: 1.3;
+    }
+    .header-address {
+        margin: 3px 0 0 0;
         color: #cbd5e1;
-        font-size: 0.95rem;
+        font-size: 0.86rem;
+        line-height: 1.3;
+    }
+    .header-contacts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        margin-top: 5px;
+        color: #e2e8f0;
+        font-size: 0.86rem;
+        line-height: 1.3;
+    }
+    .contact-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
     .stButton>button {
         border-radius: 8px;
@@ -136,13 +169,30 @@ def tampilkan_banner():
     else:
         logo_html = '<img class="bnn-logo" src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png" alt="Logo BNN">'
 
+    icon_telp = """
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+    """
+
+    icon_wa = """
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true">
+        <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.27-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zm-8.47 18.33h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.26C2.14 6.48 6.58 2.04 12.05 2.04c2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.47-4.44 9.87-9.9 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+    """
+
     st.markdown(
         f"""
     <div class="header-banner">
         {logo_html}
-        <div>
+        <div class="header-banner-text">
             <h1>SIGAP BNNP DIY</h1>
-            <p>Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+            <p class="header-subtitle">Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+            <p class="header-address">Jalan Brigjen Katamso (Komplek Perkantoran Selatan Purawisata), Mergangsan, Yogyakarta 55165</p>
+            <div class="header-contacts">
+                <span class="contact-item">{icon_telp}<span>(0274) 385-378</span></span>
+                <span class="contact-item">{icon_wa}<span>085-200-800-300</span></span>
+            </div>
         </div>
     </div>
     """,
@@ -150,7 +200,9 @@ def tampilkan_banner():
     )
 
 
-
+# ==========================================
+# 3. FUNGSI HELPER COOKIE & SESI AMAN
+# ==========================================
 def simpan_sesi_responden(user_data: dict):
     nik_bersih = str(user_data.get("nik") or "").strip()
     st.session_state["responden_data"] = user_data
@@ -202,7 +254,9 @@ def logout_responden():
     hapus_cookie_aman(RESPONDER_COOKIE_NAME)
 
 
-
+# ==========================================
+# 4. RESTORE SESI DARI QUERY PARAMS / COOKIE
+# ==========================================
 if "is_logged_in" not in st.session_state:
     st.session_state.is_logged_in = False
 if "responden_data" not in st.session_state:
@@ -249,7 +303,9 @@ if not st.session_state.is_logged_in and not st.session_state.just_logged_out:
             pass
 
 
-
+# ==========================================
+# 5. HALAMAN LOGIN / REGISTRASI / LUPA SANDI
+# ==========================================
 def tampilkan_halaman_auth():
     tampilkan_banner()
 
@@ -298,7 +354,7 @@ def tampilkan_halaman_auth():
             st.markdown("</div>", unsafe_allow_html=True)
 
         elif st.session_state.auth_mode == "daftar":
-            st.subheader("Registrasi Akun")
+            st.subheader("Daftar Akun Baru")
             with st.form("form_daftar_responden"):
                 nama = st.text_input("Nama Lengkap", placeholder="Contoh: Raja Jatmiko")
                 nik = st.text_input("NIK (16 Digit)", max_chars=16, placeholder="3402xxxxxxxxxxxx")
@@ -378,13 +434,15 @@ def tampilkan_halaman_auth():
                 st.rerun()
 
 
-
+# ==========================================
+# 6. HALAMAN UTAMA RESPONDEN (SKRINING & CHAT)
+# ==========================================
 def tampilkan_dashboard_responden():
     user = st.session_state.responden_data
 
-    
+    # --- SIDEBAR PROFIL RESPONDEN ---
     with st.sidebar:
-        st.markdown("### Data Peserta Skrining")
+        st.markdown("### Informasi Peserta")
         st.write(f"**Nama:** {user.get('nama', '-')}")
         st.write(f"**NIK:** {user.get('nik', '-')}")
         st.write(f"**No. HP:** {user.get('no_hp', '-')}")
@@ -395,18 +453,18 @@ def tampilkan_dashboard_responden():
             logout_responden()
             st.rerun()
 
-    
+    # --- HEADER BANNER ---
     tampilkan_banner()
 
     tab_skrining, tab_konsultasi = st.tabs(
         ["📋 Kuesioner Skrining", "💬 Konsultasi Klinik Seger Waras"]
     )
 
-    
+    # --- TAB 1: KUESIONER SKRINING (SESUAI skripsimiko2.py) ---
     with tab_skrining:
         total_score = 0
 
-        
+        # --- RIWAYAT PENGGUNAAN ---
         st.subheader("Riwayat Penggunaan Zat")
         st.info("Pernahkah anda menggunakan zat berikut (di luar alasan medis)?")
 
@@ -432,7 +490,7 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        
+        # --- FREKUENSI PENGGUNAAN (3 BULAN TERAKHIR) ---
         st.subheader("Frekuensi Penggunaan (3 Bulan Terakhir)")
 
         freq_map = {
@@ -459,7 +517,7 @@ def tampilkan_dashboard_responden():
 
         st.divider()
 
-        
+        # --- DAMPAK DAN MASALAH ---
         st.subheader("Dampak dan Masalah")
 
         questions_b3 = [
@@ -533,7 +591,7 @@ def tampilkan_dashboard_responden():
                 except Exception as e:
                     st.error(f"Gagal menyimpan ke database: {e}")
 
-    
+    # --- TAB 2: KONSULTASI ADMIN ---
     with tab_konsultasi:
         st.subheader("Ruang Konsultasi BNNP DIY")
 
@@ -563,7 +621,9 @@ def tampilkan_dashboard_responden():
                     with st.chat_message("user", avatar="👤"):
                         st.markdown(isi)
 
-        pesan_baru = st.chat_input("Tulis pertanyaan atau keluhan konsultasi Anda di sini...")
+        pesan_baru = st.chat_input(
+            "Tulis pertanyaan atau keluhan konsultasi Anda di sini..."
+        )
         if pesan_baru:
             try:
                 supabase.table("konsultasi").insert({
@@ -577,6 +637,9 @@ def tampilkan_dashboard_responden():
                 st.error(f"Gagal mengirim pesan: {e}")
 
 
+# ==========================================
+# 7. ROUTING UTAMA
+# ==========================================
 if st.session_state.is_logged_in and st.session_state.responden_data:
     tampilkan_dashboard_responden()
 else:
