@@ -394,7 +394,7 @@ else:
         unsafe_allow_html=True,
     )
 
-    tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
+    tab1, tab2, tab3 = st.tabs(["👥 Informasi Peserta", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
 
     with tab1:
         st.subheader("Data Peserta Terdaftar")
