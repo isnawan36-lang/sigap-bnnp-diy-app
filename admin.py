@@ -25,17 +25,35 @@ def get_base64_image(image_path):
     return base64.b64encode(img_bytes).decode()
 
 
+def ambil_semua_konsultasi():
+    for kolom_urut in ("created_at", "id"):
+        try:
+            res = supabase.table("konsultasi").select("*").order(kolom_urut, desc=False).execute()
+            if res.data is not None:
+                return res.data
+        except Exception:
+            continue
+    res = supabase.table("konsultasi").select("*").execute()
+    return res.data or []
+
+
 def render_chat_box(responden_id, responden_nik, responden_nama=""):
     nik_bersih = str(responden_nik or "").strip()
+    messages = []
+
     try:
-        res = (
-            supabase.table("konsultasi")
-            .select("*")
-            .eq("nik", nik_bersih)
-            .order("created_at", desc=False)
-            .execute()
-        )
-        messages = res.data or []
+        semua_pesan = ambil_semua_konsultasi()
+        for m in semua_pesan:
+            m_nik = str(m.get("nik") or "").strip()
+            m_resp_id = m.get("responden_id")
+            cocok_nik = bool(nik_bersih) and (m_nik == nik_bersih)
+            cocok_id = (
+                (responden_id is not None)
+                and (m_resp_id is not None)
+                and (str(m_resp_id).strip() == str(responden_id).strip())
+            )
+            if cocok_nik or cocok_id:
+                messages.append(m)
     except Exception as e:
         st.error(f"Gagal memuat riwayat percakapan: {e}")
         messages = []
