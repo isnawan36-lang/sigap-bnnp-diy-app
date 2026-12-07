@@ -94,14 +94,14 @@ def tampilkan_banner_login():
                 gap: 18px;
             }
             .admin-login-banner img.bnn-logo {
-                width: 58px;
-                height: 58px;
+                width: 180px;
+                height: 180px;
                 object-fit: contain;
                 flex-shrink: 0;
             }
             .admin-login-banner h1 {
                 margin: 0;
-                font-size: 1.8rem;
+                font-size: 2.8rem;
                 color: #ffffff;
             }
             .admin-login-banner p {
@@ -275,7 +275,7 @@ if not st.session_state.admin_logged_in:
 
     _, col_tengah, _ = st.columns([1, 1.4, 1])
     with col_tengah:
-        st.subheader("Masuk Panel Admin")
+        st.subheader("Masuk Layanan Admin")
         st.markdown(
             "<div class='admin-login-card-sub'>Akses khusus petugas BNNP DIY untuk pemantauan skrining dan konsultasi.</div>",
             unsafe_allow_html=True,
@@ -408,7 +408,7 @@ else:
             st.info("Belum ada responden yang terdaftar.")
 
     with tab2:
-        st.subheader("Daftar Hasil Skrining Responden")
+        st.subheader("Daftar Hasil Skrining")
         res_skrining = supabase.table("hasil_skrining").select("*").order("tanggal", desc=True).execute()
         if res_skrining.data:
             st.dataframe(res_skrining.data, use_container_width=True)
