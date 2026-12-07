@@ -283,7 +283,7 @@ if not st.session_state.admin_logged_in:
         with st.form("form_login_admin"):
             username_admin = st.text_input("Username Admin", placeholder="Masukkan username admin")
             password_admin = st.text_input("Password Admin", type="password", placeholder="Masukkan password admin")
-            submit_admin = st.form_submit_button("Login Admin", type="primary", use_container_width=True)
+            submit_admin = st.form_submit_button("Masuk", type="primary", use_container_width=True)
 
         if submit_admin:
             if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
@@ -296,14 +296,12 @@ else:
     st.markdown(
         """
         <style>
-            /* Area konten utama biru tua sedikit lebih terang */
             .stApp,
             [data-testid="stAppViewContainer"] {
                 background-color: #0f2c52 !important;
                 color: #ffffff !important;
             }
-            /* Sidebar admin biru tua lebih pekat agar kontras */
-            [data-testid="stSidebar"] {
+                [data-testid="stSidebar"] {
                 background-color: #071b33 !important;
                 color: #ffffff !important;
                 border-right: 1px solid #1e3f6b;
@@ -330,7 +328,6 @@ else:
                 color: #ffffff !important;
                 border: 1px solid #81c3d7 !important;
             }
-            /* Kontras jelas untuk kotak input chat admin */
             [data-testid="stChatInput"],
             [data-testid="stChatInput"] > div,
             [data-testid="stChatInput"] div[data-baseweb="textarea"] {
@@ -381,7 +378,7 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Logout Admin", use_container_width=True):
+        if st.button("Logout", use_container_width=True):
             clear_admin_session()
             st.rerun()
 
@@ -400,7 +397,7 @@ else:
     tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
 
     with tab1:
-        st.subheader("Daftar Responden Terdaftar")
+        st.subheader("Data Peserta Terdaftar")
         res_user = supabase.table("responden").select("id, nama, nik, no_hp, alamat, created_at").execute()
         if res_user.data:
             st.dataframe(res_user.data, use_container_width=True)
