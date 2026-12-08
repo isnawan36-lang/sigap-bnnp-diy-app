@@ -37,22 +37,48 @@ supabase = init_supabase()
 st.markdown(
     """
 <style>
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 38%),
+            radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.42) 0%, transparent 45%),
+            linear-gradient(135deg, #071936 0%, #123b7a 48%, #1d5ec4 100%) !important;
+        min-height: 100vh;
+    }
+    [data-testid="stAppViewContainer"]::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+            radial-gradient(circle at 78% 15%, rgba(255, 255, 255, 0.08) 0 140px, transparent 141px),
+            radial-gradient(circle at 18% 85%, rgba(125, 211, 252, 0.12) 0 190px, transparent 191px);
+        pointer-events: none;
+        z-index: 0;
+    }
+    [data-testid="stHeader"] {
+        background: transparent !important;
+    }
     .header-banner {
-        background: linear-gradient(135deg, #0a2342 0%, #163a6c 100%);
+        background: linear-gradient(135deg, rgba(6, 20, 44, 0.92) 0%, rgba(15, 44, 82, 0.92) 60%, rgba(25, 71, 125, 0.9) 100%);
         padding: 1.35rem 1.85rem;
-        border-radius: 12px;
-        color: white;
+        border-radius: 16px;
+        color: #ffffff;
         margin-bottom: 1.5rem;
-        border-left: 6px solid #3b82f6;
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        border-bottom: 4px solid #38bdf8;
+        box-shadow: 0 14px 32px rgba(3, 12, 28, 0.35);
         display: flex;
         align-items: center;
         gap: 20px;
+        position: relative;
+        z-index: 1;
     }
     .header-banner img.bnn-logo {
-        width: 140px;
-        height: 140px;
+        width: 112px;
+        height: 112px;
         object-fit: contain;
         flex-shrink: 0;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
     }
     .header-banner-text {
         display: flex;
@@ -61,20 +87,23 @@ st.markdown(
     }
     .header-banner h1 {
         margin: 0;
-        font-size: 2.4rem;
+        font-size: 2.15rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
         line-height: 1.08;
         color: #ffffff;
     }
     .header-subtitle {
         margin: 0;
         color: #e2e8f0;
-        font-size: 1.35rem;
+        font-size: 1.12rem;
+        font-weight: 500;
         line-height: 1.2;
     }
     .header-address {
-        margin: 2px 0 0 0;
+        margin: 3px 0 0 0;
         color: #cbd5e1;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         line-height: 1.25;
     }
     .header-contacts {
@@ -82,24 +111,78 @@ st.markdown(
         flex-wrap: wrap;
         align-items: center;
         gap: 16px;
-        margin-top: 3px;
-        color: #e2e8f0;
-        font-size: 0.88rem;
+        margin-top: 4px;
+        color: #f8fafc;
+        font-size: 0.86rem;
         line-height: 1.25;
     }
     .contact-item {
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2px 10px;
+        border-radius: 999px;
     }
-    .stButton>button {
-        border-radius: 8px;
+    .auth-shell {
+        position: relative;
+        z-index: 1;
+    }
+    div[data-testid="stForm"] {
+        background: rgba(255, 255, 255, 0.97);
+        padding: 1.55rem 1.65rem;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-top: 5px solid #1d5ec4;
+        box-shadow: 0 18px 40px rgba(4, 15, 36, 0.35);
+    }
+    .auth-kicker {
+        display: inline-block;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #ffffff;
+        background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
+        padding: 3px 11px;
+        border-radius: 999px;
+        margin-bottom: 0.45rem;
+    }
+    .auth-title-light {
+        color: #ffffff !important;
+        margin-top: 0 !important;
+    }
+    .auth-desc {
+        color: #dbeafe;
+        font-size: 0.9rem;
+        margin-top: -0.25rem;
+        margin-bottom: 0.95rem;
+    }
+    .stButton>button[kind="primary"] {
+        background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 9px;
+        font-weight: 600;
+        padding: 0.58rem 1rem;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+    }
+    .stButton>button[kind="primary"]:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+    }
+    .stButton>button[kind="secondary"] {
+        background: rgba(255, 255, 255, 0.94);
+        color: #0f2c52;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 9px;
         font-weight: 600;
     }
+    .stButton>button[kind="secondary"]:hover {
+        background: #ffffff;
+        color: #1d4ed8;
+    }
     .auth-footer {
-        text-align: center;
-        margin-top: 1rem;
-        font-size: 0.9rem;
+        margin-top: 0.85rem;
     }
 </style>
 """,
@@ -216,11 +299,17 @@ if "just_logged_out" not in st.session_state:
 def tampilkan_halaman_auth():
     tampilkan_banner()
 
-    _, col_tengah, _ = st.columns([1, 1.4, 1])
+    _, col_tengah, _ = st.columns([1, 1.35, 1])
 
     with col_tengah:
+        st.markdown("<div class='auth-shell'>", unsafe_allow_html=True)
         if st.session_state.auth_mode == "login":
-            st.subheader("Masuk Portal Skrining")
+            st.markdown("<div class='auth-kicker'>Portal Layanan Peserta</div>", unsafe_allow_html=True)
+            st.markdown("<h3 class='auth-title-light'>Masuk Portal Skrining</h3>", unsafe_allow_html=True)
+            st.markdown(
+                "<div class='auth-desc'>Masukkan NIK dan kata sandi untuk mengisi skrining mandiri serta berkonsultasi.</div>",
+                unsafe_allow_html=True,
+            )
             with st.form("form_login_responden"):
                 nik_login = st.text_input("NIK (16 Digit)", max_chars=16, placeholder="Masukkan NIK Anda")
                 password_login = st.text_input("Kata Sandi", type="password", placeholder="Masukkan kata sandi")
@@ -261,7 +350,12 @@ def tampilkan_halaman_auth():
             st.markdown("</div>", unsafe_allow_html=True)
 
         elif st.session_state.auth_mode == "daftar":
-            st.subheader("Daftar Akun Baru")
+            st.markdown("<div class='auth-kicker'>Registrasi Peserta Baru</div>", unsafe_allow_html=True)
+            st.markdown("<h3 class='auth-title-light'>Daftar Akun Baru</h3>", unsafe_allow_html=True)
+            st.markdown(
+                "<div class='auth-desc'>Lengkapi data identitas untuk membuat akun layanan skrining BNNP DIY.</div>",
+                unsafe_allow_html=True,
+            )
             with st.form("form_daftar_responden"):
                 nama = st.text_input("Nama Lengkap", placeholder="Contoh: Raja Jatmiko")
                 nik = st.text_input("NIK (16 Digit)", max_chars=16, placeholder="3402xxxxxxxxxxxx")
@@ -299,12 +393,19 @@ def tampilkan_halaman_auth():
                         except Exception as e:
                             st.error(f"Gagal mendaftar: {e}")
 
+            st.markdown("<div class='auth-footer'>", unsafe_allow_html=True)
             if st.button("← Kembali ke Halaman Masuk", use_container_width=True):
                 st.session_state.auth_mode = "login"
                 st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
 
         elif st.session_state.auth_mode == "lupa_sandi":
-            st.subheader("Reset Kata Sandi")
+            st.markdown("<div class='auth-kicker'>Pemulihan Akun</div>", unsafe_allow_html=True)
+            st.markdown("<h3 class='auth-title-light'>Reset Kata Sandi</h3>", unsafe_allow_html=True)
+            st.markdown(
+                "<div class='auth-desc'>Verifikasi NIK dan nomor HP terdaftar untuk mengatur ulang kata sandi.</div>",
+                unsafe_allow_html=True,
+            )
             with st.form("form_lupa_sandi"):
                 nik_reset = st.text_input("NIK Terdaftar", max_chars=16)
                 hp_reset = st.text_input("No. HP Terdaftar")
@@ -336,9 +437,12 @@ def tampilkan_halaman_auth():
                         except Exception as e:
                             st.error(f"Gagal memperbarui kata sandi: {e}")
 
+            st.markdown("<div class='auth-footer'>", unsafe_allow_html=True)
             if st.button("← Kembali ke Halaman Masuk", use_container_width=True):
                 st.session_state.auth_mode = "login"
                 st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
 
 
 def tampilkan_dashboard_responden():
