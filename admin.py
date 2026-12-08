@@ -82,41 +82,120 @@ def tampilkan_banner_login():
     st.markdown(
         """
         <style>
+            .stApp,
+            [data-testid="stAppViewContainer"] {
+                background:
+                    radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.25) 0%, transparent 40%),
+                    radial-gradient(circle at 86% 80%, rgba(29, 78, 216, 0.42) 0%, transparent 45%),
+                    linear-gradient(135deg, #051329 0%, #0d2a56 50%, #16448a 100%) !important;
+                min-height: 100vh;
+            }
+            [data-testid="stAppViewContainer"]::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background-image:
+                    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.07) 0 150px, transparent 151px),
+                    radial-gradient(circle at 16% 84%, rgba(56, 189, 248, 0.12) 0 185px, transparent 186px);
+                pointer-events: none;
+                z-index: 0;
+            }
+            [data-testid="stHeader"] {
+                background: transparent !important;
+            }
             .admin-login-banner {
-                background: linear-gradient(135deg, #0a2342 0%, #163a6c 100%);
-                padding: 1.5rem 2rem;
-                border-radius: 12px;
+                background: linear-gradient(135deg, rgba(5, 19, 41, 0.92) 0%, rgba(13, 42, 86, 0.92) 60%, rgba(22, 68, 138, 0.9) 100%);
+                padding: 1.35rem 1.85rem;
+                border-radius: 16px;
                 color: #ffffff;
                 margin-bottom: 1.5rem;
-                border-left: 6px solid #3b82f6;
+                border: 1px solid rgba(125, 211, 252, 0.25);
+                border-bottom: 4px solid #38bdf8;
+                box-shadow: 0 14px 32px rgba(2, 10, 24, 0.38);
                 display: flex;
                 align-items: center;
-                gap: 18px;
+                gap: 20px;
+                position: relative;
+                z-index: 1;
             }
             .admin-login-banner img.bnn-logo {
-                width: 180px;
-                height: 180px;
+                width: 112px;
+                height: 112px;
                 object-fit: contain;
                 flex-shrink: 0;
+                filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+            }
+            .admin-login-banner-text {
+                display: flex;
+                flex-direction: column;
+                gap: 0px;
             }
             .admin-login-banner h1 {
                 margin: 0;
-                font-size: 2.8rem;
+                font-size: 2.15rem;
+                font-weight: 800;
+                letter-spacing: 0.4px;
+                line-height: 1.08;
                 color: #ffffff;
             }
-            .admin-login-banner p {
-                margin: 0.3rem 0 0 0;
-                color: #cbd5e1;
-                font-size: 0.95rem;
+            .admin-login-subtitle {
+                margin: 0;
+                color: #e2e8f0;
+                font-size: 1.12rem;
+                font-weight: 500;
+                line-height: 1.2;
             }
-            .admin-login-card-title {
-                margin-bottom: 0.25rem;
+            .admin-login-address {
+                margin: 3px 0 0 0;
+                color: #cbd5e1;
+                font-size: 0.86rem;
+                line-height: 1.25;
+            }
+            .admin-auth-shell {
+                position: relative;
+                z-index: 1;
+            }
+            div[data-testid="stForm"] {
+                background: rgba(255, 255, 255, 0.97);
+                padding: 1.55rem 1.65rem;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.55);
+                border-top: 5px solid #0f2c52;
+                box-shadow: 0 18px 40px rgba(3, 12, 28, 0.38);
+            }
+            .admin-kicker {
+                display: inline-block;
+                font-size: 0.76rem;
                 font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.8px;
+                color: #ffffff;
+                background: linear-gradient(90deg, #0f2c52 0%, #1d5ca3 100%);
+                padding: 3px 11px;
+                border-radius: 999px;
+                margin-bottom: 0.45rem;
+            }
+            .admin-title-light {
+                color: #ffffff !important;
+                margin-top: 0 !important;
             }
             .admin-login-card-sub {
-                color: #64748b;
+                color: #dbeafe;
                 font-size: 0.9rem;
-                margin-bottom: 1rem;
+                margin-top: -0.25rem;
+                margin-bottom: 0.95rem;
+            }
+            .stButton>button[kind="primary"] {
+                background: linear-gradient(135deg, #071b33 0%, #1d5ca3 100%);
+                color: #ffffff;
+                border: none;
+                border-radius: 9px;
+                font-weight: 600;
+                padding: 0.58rem 1rem;
+                box-shadow: 0 6px 16px rgba(7, 27, 51, 0.32);
+            }
+            .stButton>button[kind="primary"]:hover {
+                background: linear-gradient(135deg, #0f2c52 0%, #2563eb 100%);
             }
         </style>
         """,
@@ -133,9 +212,10 @@ def tampilkan_banner_login():
         f"""
         <div class="admin-login-banner">
             {logo_html}
-            <div>
+            <div class="admin-login-banner-text">
                 <h1>SIGAP BNNP DIY</h1>
-                <p>Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+                <p class="admin-login-subtitle">Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+                <p class="admin-login-address">Jalan Brigjen Katamso (Komplek Perkantoran Selatan Purawisata), Mergangsan, Yogyakarta 55165</p>
             </div>
         </div>
         """,
@@ -273,17 +353,19 @@ restore_admin_session()
 if not st.session_state.admin_logged_in:
     tampilkan_banner_login()
 
-    _, col_tengah, _ = st.columns([1, 1.4, 1])
+    _, col_tengah, _ = st.columns([1, 1.35, 1])
     with col_tengah:
-        st.subheader("Masuk Layanan Admin")
+        st.markdown("<div class='admin-auth-shell'>", unsafe_allow_html=True)
+        st.markdown("<div class='admin-kicker'>Akses Petugas BNNP DIY</div>", unsafe_allow_html=True)
+        st.markdown("<h3 class='admin-title-light'>Masuk Akun Petugas</h3>", unsafe_allow_html=True)
         st.markdown(
-            "<div class='admin-login-card-sub'>Akses khusus petugas BNNP DIY untuk pemantauan skrining dan konsultasi.</div>",
+            "<div class='admin-login-card-sub'>Kelola data responden, rekap hasil skrining, dan balasan konsultasi.</div>",
             unsafe_allow_html=True,
         )
         with st.form("form_login_admin"):
             username_admin = st.text_input("Username Admin", placeholder="Masukkan username admin")
             password_admin = st.text_input("Password Admin", type="password", placeholder="Masukkan password admin")
-            submit_admin = st.form_submit_button("Masuk", type="primary", use_container_width=True)
+            submit_admin = st.form_submit_button("Login Admin", type="primary", use_container_width=True)
 
         if submit_admin:
             if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
@@ -292,6 +374,7 @@ if not st.session_state.admin_logged_in:
                 st.rerun()
             else:
                 st.error("Username atau Password Admin salah!")
+        st.markdown("</div>", unsafe_allow_html=True)
 else:
     st.markdown(
         """
@@ -301,7 +384,7 @@ else:
                 background-color: #0f2c52 !important;
                 color: #ffffff !important;
             }
-                [data-testid="stSidebar"] {
+            [data-testid="stSidebar"] {
                 background-color: #071b33 !important;
                 color: #ffffff !important;
                 border-right: 1px solid #1e3f6b;
@@ -378,7 +461,7 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Logout", use_container_width=True):
+        if st.button("Logout Admin", use_container_width=True):
             clear_admin_session()
             st.rerun()
 
@@ -394,10 +477,10 @@ else:
         unsafe_allow_html=True,
     )
 
-    tab1, tab2, tab3 = st.tabs(["👥 Informasi Peserta", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
+    tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
 
     with tab1:
-        st.subheader("Data Peserta Terdaftar")
+        st.subheader("Rekap Data Responden")
         res_user = supabase.table("responden").select("id, nama, nik, no_hp, alamat, created_at").execute()
         if res_user.data:
             st.dataframe(res_user.data, use_container_width=True)
@@ -405,7 +488,7 @@ else:
             st.info("Belum ada responden yang terdaftar.")
 
     with tab2:
-        st.subheader("Daftar Hasil Skrining")
+        st.subheader("Rekap Hasil Skrining")
         res_skrining = supabase.table("hasil_skrining").select("*").order("tanggal", desc=True).execute()
         if res_skrining.data:
             st.dataframe(res_skrining.data, use_container_width=True)
