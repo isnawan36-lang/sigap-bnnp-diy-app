@@ -70,6 +70,25 @@ st.markdown(
     [data-testid="stSidebar"] label {
         color: #f8fafc !important;
     }
+    [data-testid="stSidebar"] button,
+    [data-testid="stSidebar"] button * {
+        background: linear-gradient(135deg, #134074 0%, #1d5ca3 100%) !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border-color: #60a5fa !important;
+    }
+    [data-testid="stSidebar"] button {
+        border: 1px solid #60a5fa !important;
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stSidebar"] button:hover,
+    [data-testid="stSidebar"] button:hover * {
+        background: linear-gradient(135deg, #1d5ca3 0%, #2563eb 100%) !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border-color: #93c5fd !important;
+    }
     .header-banner {
         background: linear-gradient(135deg, rgba(6, 20, 44, 0.92) 0%, rgba(15, 44, 82, 0.92) 60%, rgba(25, 71, 125, 0.9) 100%);
         padding: 1.35rem 1.85rem;
@@ -193,6 +212,17 @@ st.markdown(
     [data-testid="stTabPanel"] [data-testid="stWidgetLabel"] p,
     [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
         color: #f8fafc !important;
+    }
+    [data-testid="stAlert"] {
+        background-color: rgba(6, 22, 48, 0.82) !important;
+        border: 1px solid rgba(56, 189, 248, 0.45) !important;
+        border-radius: 10px !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] div,
+    [data-testid="stAlert"] span {
+        color: #ffffff !important;
     }
     [data-testid="stRadio"] > div[role="radiogroup"] label {
         background: rgba(7, 25, 54, 0.55);
@@ -477,226 +507,3 @@ def tampilkan_halaman_auth():
                                 .select("*")
                                 .eq("nik", nik_reset.strip())
                                 .eq("no_hp", hp_reset.strip())
-                                .execute()
-                            )
-                            if cek.data:
-                                supabase.table("responden").update({"password": sandi_baru}).eq(
-                                    "nik", nik_reset.strip()
-                                ).execute()
-                                st.success("Kata sandi berhasil diperbarui. Silakan masuk.")
-                                st.session_state.auth_mode = "login"
-                                time.sleep(0.8)
-                                st.rerun()
-                            else:
-                                st.error("Data NIK dan No. HP tidak cocok.")
-                        except Exception as e:
-                            st.error(f"Gagal memperbarui kata sandi: {e}")
-
-            st.markdown("<div class='auth-footer'>", unsafe_allow_html=True)
-            if st.button("← Kembali ke Halaman Masuk", use_container_width=True):
-                st.session_state.auth_mode = "login"
-                st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-
-def tampilkan_dashboard_responden():
-    user = st.session_state.responden_data
-
-    with st.sidebar:
-        st.markdown("### Informasi Peserta")
-        st.write(f"**Nama:** {user.get('nama', '-')}")
-        st.write(f"**NIK:** {user.get('nik', '-')}")
-        st.write(f"**No. HP:** {user.get('no_hp', '-')}")
-        st.write(f"**Alamat:** {user.get('alamat', '-')}")
-        st.divider()
-
-        if st.button("Keluar / Logout", use_container_width=True, key="btn_logout_responden"):
-            logout_responden()
-            st.rerun()
-
-    tampilkan_banner()
-
-    tab_skrining, tab_konsultasi = st.tabs(
-        ["📋 Kuesioner Skrining", "💬 Konsultasi Klinik Seger Waras"]
-    )
-
-    with tab_skrining:
-        total_score = 0
-
-        st.subheader("Riwayat Penggunaan Zat")
-        st.info("Pernahkah anda menggunakan zat berikut (di luar alasan medis)?")
-
-        list_zat = [
-            "Tembakau",
-            "Minuman Beralkohol",
-            "Kanabis (Ganja)",
-            "Kokain",
-            "Stimulan (Shabu/Ekstasi)",
-            "Inhalansia (Lem/Tiner)",
-            "Sedativa (Obat Tidur)",
-            "Halusinogens",
-        ]
-
-        answers_b1 = []
-        cols_riwayat = st.columns(4)
-        for i, zat in enumerate(list_zat):
-            with cols_riwayat[i % 4]:
-                ans = st.radio(f"{zat}?", ("Ya", "Tidak"), index=1, key=f"b1_{i}")
-                answers_b1.append(ans)
-                if ans == "Ya":
-                    total_score += 1
-
-        st.divider()
-
-        st.subheader("Frekuensi Penggunaan (3 Bulan Terakhir)")
-
-        freq_map = {
-            "Tidak Pernah": 0,
-            "1-2x": 2,
-            "Tiap Bulan": 3,
-            "Tiap Minggu": 4,
-            "Hampir Selalu": 6,
-        }
-
-        ada_zat_aktif = False
-        for i, zat in enumerate(list_zat):
-            if answers_b1[i] == "Ya":
-                ada_zat_aktif = True
-                freq_ans = st.selectbox(
-                    f"Seberapa sering menggunakan {zat}?",
-                    list(freq_map.keys()),
-                    key=f"b2_{i}",
-                )
-                total_score += freq_map[freq_ans]
-
-        if not ada_zat_aktif:
-            st.markdown(
-                "<p style='color:#e2e8f0; font-style:italic;'>Pilih 'Ya' pada daftar di atas untuk mengisi frekuensi.</p>",
-                unsafe_allow_html=True,
-            )
-
-        st.divider()
-
-        st.subheader("Dampak dan Masalah")
-
-        questions_b3 = [
-            "Berdampak pada kesehatan, sosial, hukum, atau keuangan?",
-            "Merasa sakit jika tidak menggunakan zat tersebut?",
-            "Orang terdekat mengeluhkan perubahan sifat anda?",
-            "Membawa/menyimpan zat di tempat berisiko tinggi?",
-            "Pernah terjerat pidana masalah narkotika?",
-            "Uang habis untuk zat dibanding kebutuhan pokok?",
-        ]
-
-        for i, q in enumerate(questions_b3):
-            ans_b3 = st.radio(f"{i+1}. {q}", ("Ya", "Tidak"), index=1, key=f"b3_{i}")
-            if ans_b3 == "Ya":
-                total_score += 1
-
-        st.divider()
-
-        if st.button("Analisis Hasil Skrining", type="primary", use_container_width=True):
-            nama_resp = user.get("nama", "")
-            nik_resp = user.get("nik", "")
-            hp_resp = user.get("no_hp", "")
-            alamat_resp = user.get("alamat", "")
-
-            if not (nama_resp and nik_resp and hp_resp and alamat_resp):
-                st.error("⚠️ Data Belum Lengkap! Mohon lengkapi profil responden terlebih dahulu.")
-            else:
-                if total_score <= 3:
-                    kat = "Risiko Rendah"
-                    msg = (
-                        "Hasil skrining menunjukkan adanya risiko ringan terkait penggunaan zat. "
-                        "Disarankan untuk mendapatkan edukasi, pemantauan, dan intervensi awal guna "
-                        "mencegah peningkatan risiko penggunaan zat."
-                    )
-                    icon_func = st.success
-                elif 4 <= total_score <= 26:
-                    kat = "Risiko Sedang"
-                    msg = (
-                        "Hasil skrining menunjukkan adanya risiko sedang terkait penggunaan zat. "
-                        "Disarankan untuk mendapatkan asesmen lebih lanjut dan intervensi rehabilitasi "
-                        "sesuai kebutuhan guna mendukung perubahan perilaku dan mencegah risiko "
-                        "penggunaan zat berlanjut di Klinik Seger Waras BNNP D.I.Yogyakarta"
-                    )
-                    icon_func = st.warning
-                else:
-                    kat = "Risiko Tinggi"
-                    msg = (
-                        "Hasil skrining menunjukkan adanya risiko berat terkait penggunaan zat. "
-                        "Disarankan untuk mendapatkan asesmen komprehensif dan penanganan rehabilitasi "
-                        "yang lebih intensif sesuai kebutuhan, termasuk evaluasi medis dan psikososial "
-                        "di Klinik Seger Waras BNNP D.I.Yogyakarta."
-                    )
-                    icon_func = st.error
-
-                st.subheader(f"Hasil Analisis: {nama_resp}")
-                icon_func(f"**Total Skor: {total_score}**\n\nKategori: **{kat}**\n\n{msg}")
-
-                data_simpan = {
-                    "nama": nama_resp,
-                    "alamat": alamat_resp,
-                    "nik": nik_resp,
-                    "no_hp": hp_resp,
-                    "skor": total_score,
-                    "kategori": kat,
-                    "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                }
-
-                try:
-                    supabase.table("hasil_skrining").insert(data_simpan).execute()
-                    st.info("✅ Data hasil skrining telah berhasil disimpan.")
-                except Exception as e:
-                    st.error(f"Gagal menyimpan ke database: {e}")
-
-    with tab_konsultasi:
-        st.subheader("Ruang Konsultasi BNNP DIY")
-
-        try:
-            riwayat = (
-                supabase.table("konsultasi")
-                .select("*")
-                .eq("nik", user.get("nik"))
-                .order("created_at", desc=False)
-                .execute()
-            )
-            pesan_list = riwayat.data if riwayat.data else []
-        except Exception as e:
-            pesan_list = []
-            st.warning(f"Tidak dapat memuat riwayat pesan: {e}")
-
-        if not pesan_list:
-            st.info("Belum ada riwayat konsultasi. Silakan kirim pesan pertama Anda di bawah ini.")
-        else:
-            for msg in pesan_list:
-                pengirim = msg.get("pengirim", "responden")
-                isi = msg.get("pesan", "")
-                if pengirim == "admin":
-                    with st.chat_message("assistant", avatar="🛡️"):
-                        st.markdown(f"**Admin BNNP DIY:**\n\n{isi}")
-                else:
-                    with st.chat_message("user", avatar="👤"):
-                        st.markdown(isi)
-
-        pesan_baru = st.chat_input(
-            "Tulis pertanyaan atau keluhan konsultasi Anda di sini..."
-        )
-        if pesan_baru:
-            try:
-                supabase.table("konsultasi").insert({
-                    "nik": user.get("nik"),
-                    "nama": user.get("nama"),
-                    "pengirim": "responden",
-                    "pesan": pesan_baru.strip(),
-                }).execute()
-                st.rerun()
-            except Exception as e:
-                st.error(f"Gagal mengirim pesan: {e}")
-
-
-if st.session_state.is_logged_in and st.session_state.responden_data:
-    tampilkan_dashboard_responden()
-else:
-    tampilkan_halaman_auth()
