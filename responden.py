@@ -58,6 +58,18 @@ st.markdown(
     [data-testid="stHeader"] {
         background: transparent !important;
     }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #061630 0%, #0b244a 100%) !important;
+        border-right: 1px solid rgba(147, 197, 253, 0.22);
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label {
+        color: #f8fafc !important;
+    }
     .header-banner {
         background: linear-gradient(135deg, rgba(6, 20, 44, 0.92) 0%, rgba(15, 44, 82, 0.92) 60%, rgba(25, 71, 125, 0.9) 100%);
         padding: 1.35rem 1.85rem;
@@ -157,6 +169,49 @@ st.markdown(
         font-size: 0.9rem;
         margin-top: -0.25rem;
         margin-bottom: 0.95rem;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        color: #e2e8f0 !important;
+        font-weight: 600;
+        background: rgba(7, 25, 54, 0.45);
+        border-radius: 10px 10px 0 0;
+        margin-right: 6px;
+        padding: 0.6rem 1.1rem;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        color: #ffffff !important;
+        background: rgba(15, 44, 82, 0.92);
+        border-bottom: 3px solid #38bdf8;
+    }
+    [data-testid="stTabPanel"] h2,
+    [data-testid="stTabPanel"] h3 {
+        color: #ffffff !important;
+        font-weight: 700;
+    }
+    [data-testid="stTabPanel"] p,
+    [data-testid="stTabPanel"] label,
+    [data-testid="stTabPanel"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
+        color: #f8fafc !important;
+    }
+    [data-testid="stRadio"] > div[role="radiogroup"] label {
+        background: rgba(7, 25, 54, 0.55);
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        border-radius: 8px;
+        padding: 4px 10px;
+        margin-right: 6px;
+    }
+    [data-testid="stRadio"] > div[role="radiogroup"] label p {
+        color: #ffffff !important;
+        font-weight: 500;
+    }
+    [data-testid="stSelectbox"] > div > div {
+        background-color: #ffffff !important;
+        color: #0f2c52 !important;
+        border-radius: 8px;
+    }
+    [data-testid="stSelectbox"] > div > div * {
+        color: #0f2c52 !important;
     }
     .stButton>button[kind="primary"] {
         background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
@@ -516,7 +571,10 @@ def tampilkan_dashboard_responden():
                 total_score += freq_map[freq_ans]
 
         if not ada_zat_aktif:
-            st.write("*(Pilih 'Ya' pada daftar di atas untuk mengisi frekuensi)*")
+            st.markdown(
+                "<p style='color:#e2e8f0; font-style:italic;'>Pilih 'Ya' pada daftar di atas untuk mengisi frekuensi.</p>",
+                unsafe_allow_html=True,
+            )
 
         st.divider()
 
