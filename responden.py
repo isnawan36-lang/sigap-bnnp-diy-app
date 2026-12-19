@@ -639,12 +639,12 @@ def tampilkan_dashboard_responden():
         st.subheader("Dampak dan Masalah")
 
         questions_b3 = [
-            "Berdampak pada kesehatan, sosial, hukum, atau keuangan?",
-            "Merasa sakit jika tidak menggunakan zat tersebut?",
-            "Orang terdekat mengeluhkan perubahan sifat anda?",
-            "Membawa/menyimpan zat di tempat berisiko tinggi?",
-            "Pernah terjerat pidana masalah narkotika?",
-            "Uang habis untuk zat dibanding kebutuhan pokok?",
+            "Apakah Berdampak pada kesehatan, sosial, hukum, atau keuangan?",
+            "Apakah Merasa sakit jika tidak menggunakan zat tersebut?",
+            "Apakah Orang terdekat mengeluhkan perubahan sifat anda?",
+            "Apakah Anda pernah membawa, menyimpan, atau membeli zat ilegal di tempat-tempat yang berisiko tinggi??",
+            "Apakah Pernah terjerat pidana masalah narkotika?",
+            "Apakah Uang habis untuk zat dibanding kebutuhan pokok?",
         ]
 
         for i, q in enumerate(questions_b3):
