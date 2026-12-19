@@ -213,16 +213,22 @@ st.markdown(
     [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
         color: #f8fafc !important;
     }
-    [data-testid="stAlert"] {
-        background-color: rgba(6, 22, 48, 0.82) !important;
-        border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    [data-testid="stAlert"],
+    [data-testid="stAlert"] div[role="alert"],
+    [data-baseweb="notification"] {
+        background-color: #e0f2fe !important;
+        border: 1px solid #38bdf8 !important;
         border-radius: 10px !important;
-        color: #ffffff !important;
+        color: #000000 !important;
     }
     [data-testid="stAlert"] p,
     [data-testid="stAlert"] div,
-    [data-testid="stAlert"] span {
-        color: #ffffff !important;
+    [data-testid="stAlert"] span,
+    [data-testid="stTabPanel"] [data-testid="stAlert"] p,
+    [data-testid="stTabPanel"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        font-weight: 500 !important;
     }
     [data-testid="stRadio"] > div[role="radiogroup"] label {
         background: rgba(7, 25, 54, 0.55);
