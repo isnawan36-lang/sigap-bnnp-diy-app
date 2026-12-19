@@ -361,6 +361,8 @@ def simpan_sesi_responden(user_data: dict):
     st.session_state["responden_data"] = user_data
     st.session_state["is_logged_in"] = True
     st.session_state["just_logged_out"] = False
+    # Simpan NIK ke URL agar sesi tetap aktif saat halaman di-refresh
+    st.query_params["nik"] = str(user_data.get("nik", "")).strip()
 
 
 def logout_responden():
@@ -369,6 +371,8 @@ def logout_responden():
     st.session_state["responden_data"] = None
     st.session_state["auth_mode"] = "login"
     st.session_state.pop("hasil_skrining_terakhir", None)
+    # Hapus parameter NIK dari URL saat logout
+    st.query_params.clear()
 
 
 if "is_logged_in" not in st.session_state:
@@ -379,6 +383,24 @@ if "auth_mode" not in st.session_state:
     st.session_state.auth_mode = "login"
 if "just_logged_out" not in st.session_state:
     st.session_state.just_logged_out = False
+
+# Pulihkan sesi login otomatis dari URL saat refresh (F5)
+if not st.session_state.is_logged_in and not st.session_state.just_logged_out:
+    nik_tersimpan = str(st.query_params.get("nik", "")).strip()
+    if nik_tersimpan:
+        try:
+            res_auto = (
+                supabase.table("responden")
+                .select("*")
+                .eq("nik", nik_tersimpan)
+                .execute()
+            )
+            if res_auto.data:
+                simpan_sesi_responden(res_auto.data[0])
+            else:
+                st.query_params.clear()
+        except Exception:
+            pass
 
 
 def tampilkan_halaman_auth():
