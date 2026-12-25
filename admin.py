@@ -1,8 +1,11 @@
 import base64
 from datetime import datetime, timedelta
 import hashlib
+import io
 from pathlib import Path
+from PIL import Image
 import extra_streamlit_components as stx
+import pandas as pd
 import streamlit as st
 from supabase import Client, create_client
 
@@ -20,19 +23,6 @@ try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 except Exception as e:
     st.error(f"Gagal inisialisasi Supabase: {e}")
-
-st.set_page_config(
-    page_title="Panel Admin - SIGAP BNNP DIY",
-    page_icon="🛡️",
-    layout="wide",
-)
-
-if "admin_logged_in" not in st.session_state:
-    st.session_state.admin_logged_in = False
-if "admin_logged_out" not in st.session_state:
-    st.session_state.admin_logged_out = False
-
-cookie_manager = stx.CookieManager(key="sigap_admin_cookie_mgr")
 
 
 def cari_logo_bnn() -> str | None:
@@ -76,6 +66,69 @@ def muat_logo_base64() -> tuple[str | None, str]:
         return base64.b64encode(img_bytes).decode("utf-8"), mime_ext
     except Exception:
         return None, "png"
+
+
+def muat_ikon_bnn():
+    b64_img, _ = muat_logo_base64()
+    if b64_img:
+        try:
+            raw_bytes = base64.b64decode(b64_img)
+            return Image.open(io.BytesIO(raw_bytes))
+        except Exception:
+            pass
+    logo_path = cari_logo_bnn()
+    if logo_path:
+        return logo_path
+    return "https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png"
+
+
+st.set_page_config(
+    page_title="Panel Admin - SIGAP BNNP DIY",
+    page_icon=muat_ikon_bnn(),
+    layout="wide",
+)
+
+if "admin_logged_in" not in st.session_state:
+    st.session_state.admin_logged_in = False
+if "admin_logged_out" not in st.session_state:
+    st.session_state.admin_logged_out = False
+
+cookie_manager = stx.CookieManager(key="sigap_admin_cookie_mgr")
+
+
+def buat_file_excel(rows: list[dict], sheet_name: str) -> tuple[bytes, str, str]:
+    df = pd.DataFrame(rows)
+    output = io.BytesIO()
+    try:
+        with pd.ExcelWriter(output, engine="openpyxl") as writer:
+            df.to_excel(writer, index=False, sheet_name=sheet_name[:31])
+        return (
+            output.getvalue(),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "xlsx",
+        )
+    except Exception:
+        csv_bytes = df.to_csv(index=False).encode("utf-8-sig")
+        return csv_bytes, "text/csv", "csv"
+
+
+def render_tabel_dengan_download(rows: list[dict], judul: str, sheet_name: str, prefix_file: str, key_suffix: str):
+    col_judul, col_dl = st.columns([4.5, 1.5])
+    with col_judul:
+        st.subheader(judul)
+    with col_dl:
+        excel_bytes, mime_type, ext = buat_file_excel(rows, sheet_name)
+        tgl = datetime.now().strftime("%Y%m%d_%H%M")
+        nama_file = f"{prefix_file}_{tgl}.{ext}"
+        st.download_button(
+            label="Download Excel",
+            data=excel_bytes,
+            file_name=nama_file,
+            mime=mime_type,
+            use_container_width=True,
+            key=f"dl_{key_suffix}",
+        )
+    st.dataframe(rows, use_container_width=True)
 
 
 def tampilkan_banner_login():
@@ -411,6 +464,21 @@ else:
                 color: #ffffff !important;
                 border: 1px solid #81c3d7 !important;
             }
+            [data-testid="stDownloadButton"] button {
+                background: linear-gradient(135deg, #1d5ca3 0%, #2563eb 100%) !important;
+                color: #ffffff !important;
+                border: 1px solid #60a5fa !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+            }
+            [data-testid="stDownloadButton"] button:hover {
+                background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%) !important;
+                color: #ffffff !important;
+            }
+            [data-testid="stElementToolbarButton"][aria-label*="Fullscreen"],
+            [data-testid="stElementToolbarButton"][title*="Fullscreen"] {
+                display: none !important;
+            }
             [data-testid="stChatInput"],
             [data-testid="stChatInput"] > div,
             [data-testid="stChatInput"] div[data-baseweb="textarea"] {
@@ -480,19 +548,31 @@ else:
     tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
 
     with tab1:
-        st.subheader("Rekap Data Responden")
         res_user = supabase.table("responden").select("id, nama, nik, no_hp, alamat, created_at").execute()
         if res_user.data:
-            st.dataframe(res_user.data, use_container_width=True)
+            render_tabel_dengan_download(
+                rows=res_user.data,
+                judul="Rekap Data Responden",
+                sheet_name="Data Responden",
+                prefix_file="rekap_data_responden",
+                key_suffix="responden",
+            )
         else:
+            st.subheader("Rekap Data Responden")
             st.info("Belum ada responden yang terdaftar.")
 
     with tab2:
-        st.subheader("Rekap Hasil Skrining")
         res_skrining = supabase.table("hasil_skrining").select("*").order("tanggal", desc=True).execute()
         if res_skrining.data:
-            st.dataframe(res_skrining.data, use_container_width=True)
+            render_tabel_dengan_download(
+                rows=res_skrining.data,
+                judul="Rekap Hasil Skrining",
+                sheet_name="Hasil Skrining",
+                prefix_file="rekap_hasil_skrining",
+                key_suffix="skrining",
+            )
         else:
+            st.subheader("Rekap Hasil Skrining")
             st.info("Belum ada riwayat pengisian kuisioner.")
 
     with tab3:
