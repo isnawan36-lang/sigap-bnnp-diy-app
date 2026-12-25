@@ -263,18 +263,27 @@ st.markdown(
         margin-top: -0.25rem;
         margin-bottom: 0.95rem;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"] {
-        color: #e2e8f0 !important;
-        font-weight: 600;
-        background: rgba(7, 25, 54, 0.45);
-        border-radius: 10px 10px 0 0;
-        margin-right: 6px;
-        padding: 0.6rem 1.1rem;
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 8px;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+    [data-testid="stTabs"] button[data-baseweb="tab"],
+    [data-testid="stTabs"] button[data-baseweb="tab"] * {
+        color: #e2e8f0 !important;
+        -webkit-text-fill-color: #e2e8f0 !important;
+        font-weight: 600;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        background: rgba(6, 22, 48, 0.78) !important;
+        border: 1px solid rgba(147, 197, 253, 0.25) !important;
+        border-radius: 10px 10px 0 0 !important;
+        padding: 0.6rem 1.15rem !important;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
         color: #ffffff !important;
-        background: rgba(15, 44, 82, 0.92);
-        border-bottom: 3px solid #38bdf8;
+        -webkit-text-fill-color: #ffffff !important;
+        background: rgba(15, 44, 82, 0.96) !important;
+        border-bottom: 3px solid #38bdf8 !important;
     }
     [data-testid="stTabPanel"] h2,
     [data-testid="stTabPanel"] h3 {
@@ -287,16 +296,20 @@ st.markdown(
     [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
         color: #f8fafc !important;
     }
-    [data-testid="stAlert"] {
-        background-color: rgba(6, 22, 48, 0.82) !important;
-        border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    div[data-testid="stAlert"],
+    div[data-testid="stNotification"],
+    .stAlert {
+        background: #082042 !important;
+        background-color: #082042 !important;
+        border: 1px solid #38bdf8 !important;
         border-radius: 10px !important;
         color: #ffffff !important;
     }
-    [data-testid="stAlert"] p,
-    [data-testid="stAlert"] div,
-    [data-testid="stAlert"] span {
+    div[data-testid="stAlert"] *,
+    div[data-testid="stNotification"] *,
+    .stAlert * {
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
     }
     [data-testid="stRadio"] > div[role="radiogroup"] label {
         background: rgba(7, 25, 54, 0.55);
