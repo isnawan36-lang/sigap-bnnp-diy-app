@@ -189,6 +189,27 @@ st.markdown(
     [data-testid="stSidebar"] label {
         color: #f8fafc !important;
     }
+    [data-testid="stSidebar"] button,
+    [data-testid="stSidebar"] button * {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    [data-testid="stSidebar"] button {
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 9px !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stSidebar"] button:hover,
+    [data-testid="stSidebar"] button:hover * {
+        background: #e2e8f0 !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        border-color: #94a3b8 !important;
+    }
     .sidebar-logo-wrap {
         display: flex;
         flex-direction: column;
