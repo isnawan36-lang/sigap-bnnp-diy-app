@@ -1,3 +1,6 @@
 streamlit
 supabase>=2.10.0
 extra-streamlit-components
+pandas
+openpyxl
+Pillow
