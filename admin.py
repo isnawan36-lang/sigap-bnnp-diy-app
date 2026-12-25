@@ -82,9 +82,21 @@ def muat_ikon_bnn():
     return "https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png"
 
 
+def muat_avatar_admin_bnn():
+    b64_img, mime_ext = muat_logo_base64()
+    if b64_img:
+        return f"data:image/{mime_ext};base64,{b64_img}"
+    logo_path = cari_logo_bnn()
+    if logo_path:
+        return logo_path
+    return "https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png"
+
+
+ikon_bnn_app = muat_ikon_bnn()
+
 st.set_page_config(
     page_title="Panel Admin - SIGAP BNNP DIY",
-    page_icon=muat_ikon_bnn(),
+    page_icon=ikon_bnn_app,
     layout="wide",
 )
 
@@ -349,6 +361,7 @@ def ambil_semua_konsultasi():
 def render_chat_box(responden_id, responden_nik, responden_nama=""):
     nik_bersih = str(responden_nik or "").strip()
     messages = []
+    admin_avatar = muat_avatar_admin_bnn()
 
     try:
         semua_pesan = ambil_semua_konsultasi()
@@ -374,9 +387,10 @@ def render_chat_box(responden_id, responden_nik, responden_nama=""):
         for msg in messages:
             sender = (msg.get("sender") or msg.get("pengirim") or "responden").lower()
             role = "user" if sender == "responden" else "assistant"
+            avatar_role = "👤" if role == "user" else admin_avatar
             name_label = "Responden" if sender == "responden" else "Admin BNNP"
             isi_pesan = msg.get("pesan") or msg.get("message") or ""
-            with st.chat_message(role):
+            with st.chat_message(role, avatar=avatar_role):
                 st.write(f"**{name_label}:** {isi_pesan}")
 
     prompt = st.chat_input(
@@ -478,6 +492,12 @@ else:
             [data-testid="stElementToolbarButton"][aria-label*="Fullscreen"],
             [data-testid="stElementToolbarButton"][title*="Fullscreen"] {
                 display: none !important;
+            }
+            [data-testid="stChatMessageAvatarAssistant"] img {
+                object-fit: contain !important;
+                background-color: #ffffff !important;
+                padding: 2px !important;
+                border-radius: 50% !important;
             }
             [data-testid="stChatInput"],
             [data-testid="stChatInput"] > div,
