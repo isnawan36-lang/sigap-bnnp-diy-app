@@ -264,24 +264,39 @@ st.markdown(
         margin-bottom: 0.95rem;
     }
     [data-testid="stTabs"] [data-baseweb="tab-list"] {
-        gap: 8px;
+        gap: 12px;
+        border-bottom: none !important;
+        margin-bottom: 1.15rem;
+        flex-wrap: wrap;
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        display: none !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"] {
         background: #061630 !important;
-        border: 1px solid rgba(147, 197, 253, 0.35) !important;
-        border-radius: 10px 10px 0 0 !important;
-        padding: 0.6rem 1.15rem !important;
+        border: 1.5px solid rgba(147, 197, 253, 0.45) !important;
+        border-radius: 12px !important;
+        padding: 0.75rem 1.35rem !important;
+        box-shadow: 0 6px 16px rgba(3, 12, 28, 0.28) !important;
+        transition: all 0.18s ease !important;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"]:hover {
+        background: #0d2b57 !important;
+        border-color: #7dd3fc !important;
+        transform: translateY(-1px);
     }
     [data-testid="stTabs"] button[data-baseweb="tab"] p,
     [data-testid="stTabs"] button[data-baseweb="tab"] span,
     [data-testid="stTabs"] button[data-baseweb="tab"] div {
         color: #e2e8f0 !important;
         -webkit-text-fill-color: #e2e8f0 !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
+        font-size: 0.98rem !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-        background: #0f2c52 !important;
-        border-bottom: 3px solid #38bdf8 !important;
+        background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important;
+        border: 1.5px solid #bae6fd !important;
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.42) !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] span,
@@ -310,6 +325,32 @@ st.markdown(
         font-size: 0.98rem;
         font-weight: 500;
         margin: 0.5rem 0 1rem 0;
+    }
+    .riwayat-card {
+        background: rgba(6, 22, 48, 0.88);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        border-left: 5px solid #38bdf8;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.8rem;
+        color: #ffffff;
+    }
+    .riwayat-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 0.35rem;
+    }
+    .riwayat-badge {
+        display: inline-block;
+        padding: 3px 11px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #ffffff;
+        background: #0284c7;
     }
     [data-testid="stRadio"] > div[role="radiogroup"] label {
         background: rgba(7, 25, 54, 0.55);
@@ -629,8 +670,12 @@ def tampilkan_dashboard_responden():
 
     tampilkan_banner()
 
-    tab_skrining, tab_konsultasi = st.tabs(
-        ["📋 Kuesioner Skrining", "💬 Konsultasi Klinik Seger Waras"]
+    tab_skrining, tab_riwayat, tab_konsultasi = st.tabs(
+        [
+            "📋 Kuesioner Skrining",
+            "📜 Riwayat Hasil Skrining",
+            "💬 Konsultasi Klinik Seger Waras",
+        ]
     )
 
     with tab_skrining:
@@ -768,6 +813,56 @@ def tampilkan_dashboard_responden():
                     )
                 except Exception as e:
                     st.error(f"Gagal menyimpan ke database: {e}")
+
+    with tab_riwayat:
+        st.subheader("Riwayat Hasil Skrining Anda")
+
+        try:
+            riwayat_skrining = (
+                supabase.table("hasil_skrining")
+                .select("tanggal, skor, kategori, nama, alamat")
+                .eq("nik", user.get("nik"))
+                .order("tanggal", desc=True)
+                .execute()
+            )
+            daftar_riwayat = riwayat_skrining.data if riwayat_skrining.data else []
+        except Exception as e:
+            daftar_riwayat = []
+            st.error(f"Gagal memuat riwayat hasil skrining: {e}")
+
+        if not daftar_riwayat:
+            st.markdown(
+                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Kuesioner Skrining</b> terlebih dahulu.</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            terbaru = daftar_riwayat[0]
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Total Pengisian", f"{len(daftar_riwayat)}x")
+            m2.metric("Skor Terakhir", terbaru.get("skor", "-"))
+            m3.metric("Kategori Terakhir", terbaru.get("kategori", "-"))
+
+            st.divider()
+
+            for item in daftar_riwayat:
+                tgl = item.get("tanggal", "-")
+                skor = item.get("skor", "-")
+                kat = item.get("kategori", "-")
+                badge_bg = "#15803d" if "Rendah" in str(kat) else ("#b45309" if "Sedang" in str(kat) else "#b91c1c")
+                st.markdown(
+                    f"""
+                    <div class='riwayat-card'>
+                        <div class='riwayat-card-header'>
+                            <strong>Tanggal: {tgl}</strong>
+                            <span class='riwayat-badge' style='background:{badge_bg};'>{kat}</span>
+                        </div>
+                        <div>Skor Skrining: <strong>{skor}</strong></div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            st.dataframe(daftar_riwayat, use_container_width=True)
 
     with tab_konsultasi:
         st.subheader("Ruang Konsultasi BNNP DIY")
