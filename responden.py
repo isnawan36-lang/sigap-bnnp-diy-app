@@ -263,74 +263,38 @@ st.markdown(
         margin-top: -0.25rem;
         margin-bottom: 0.95rem;
     }
-    .stTabs [data-baseweb="tab-list"],
-    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] {
         display: flex !important;
         flex-direction: row !important;
         gap: 12px !important;
-        border: none !important;
-        border-bottom: none !important;
-        background: transparent !important;
-        margin-bottom: 1.25rem !important;
-        padding: 4px 0 !important;
+        flex-wrap: wrap !important;
+        margin-bottom: 1.15rem !important;
     }
-    .stTabs [data-baseweb="tab-border"],
-    .stTabs [data-baseweb="tab-highlight"],
-    [data-testid="stTabs"] [data-baseweb="tab-border"],
-    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-        display: none !important;
-        opacity: 0 !important;
-        height: 0 !important;
-        background: transparent !important;
-    }
-    .stTabs button[role="tab"],
-    [data-testid="stTabs"] button[role="tab"] {
-        flex: 1 1 0 !important;
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] > label {
+        flex: 1 1 200px !important;
         justify-content: center !important;
-        align-items: center !important;
-        background-color: #061833 !important;
-        background-image: none !important;
+        background: #061833 !important;
         border: 2px solid #60a5fa !important;
         border-radius: 12px !important;
         padding: 0.85rem 1.2rem !important;
+        margin: 0 !important;
         box-shadow: 0 6px 16px rgba(2, 10, 24, 0.35) !important;
-        white-space: nowrap !important;
+        cursor: pointer !important;
     }
-    .stTabs button[role="tab"]:hover,
-    [data-testid="stTabs"] button[role="tab"]:hover {
-        background-color: #0f3261 !important;
-        border-color: #bae6fd !important;
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+        display: none !important;
     }
-    .stTabs button[role="tab"] *,
-    [data-testid="stTabs"] button[role="tab"] * {
-        color: #f8fafc !important;
-        -webkit-text-fill-color: #f8fafc !important;
-        font-weight: 700 !important;
-        font-size: 1rem !important;
-        white-space: nowrap !important;
-    }
-    .stTabs button[role="tab"][aria-selected="true"],
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-        background-color: #0284c7 !important;
-        background-image: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
-        border: 2px solid #ffffff !important;
-        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.5) !important;
-    }
-    .stTabs button[role="tab"][aria-selected="true"] *,
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] > label p,
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] > label span {
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 1.05rem !important;
     }
-    [data-testid="stTabPanel"] h2,
-    [data-testid="stTabPanel"] h3 {
-        color: #ffffff !important;
-        font-weight: 700;
-    }
-    [data-testid="stTabPanel"] p,
-    [data-testid="stTabPanel"] label,
-    [data-testid="stTabPanel"] [data-testid="stWidgetLabel"] p,
-    [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
-        color: #f8fafc !important;
+    .nav-responden [data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
+        background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+        border: 2px solid #ffffff !important;
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.5) !important;
     }
     .info-box-dark {
         background: #082042;
@@ -687,15 +651,17 @@ def tampilkan_dashboard_responden():
 
     tampilkan_banner()
 
-    tab_skrining, tab_riwayat, tab_konsultasi = st.tabs(
-        [
-            "📋 Skrining",
-            "📜 Riwayat Hasil",
-            "💬 Konsultasi",
-        ]
+    st.markdown("<div class='nav-responden'>", unsafe_allow_html=True)
+    menu_aktif = st.radio(
+        "Menu Responden",
+        ["📋 Skrining", "📜 Riwayat Hasil", "💬 Konsultasi"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="menu_responden",
     )
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    with tab_skrining:
+    if menu_aktif == "📋 Skrining":
         total_score = 0
 
         st.subheader("Riwayat Penggunaan Zat")
@@ -831,7 +797,7 @@ def tampilkan_dashboard_responden():
                 except Exception as e:
                     st.error(f"Gagal menyimpan ke database: {e}")
 
-    with tab_riwayat:
+    elif menu_aktif == "📜 Riwayat Hasil":
         st.subheader("Riwayat Hasil Skrining Anda")
 
         try:
@@ -849,7 +815,7 @@ def tampilkan_dashboard_responden():
 
         if not daftar_riwayat:
             st.markdown(
-                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Skrining</b> terlebih dahulu.</div>",
+                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi menu <b>Skrining</b> terlebih dahulu.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -881,7 +847,7 @@ def tampilkan_dashboard_responden():
 
             st.dataframe(daftar_riwayat, use_container_width=True)
 
-    with tab_konsultasi:
+    else:
         st.subheader("Ruang Konsultasi Klinik Seger Waras BNNP DIY")
 
         try:
