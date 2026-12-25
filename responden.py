@@ -270,7 +270,7 @@ st.markdown(
         background: transparent !important;
         border-bottom: none !important;
         margin-bottom: 1.2rem !important;
-        padding: 2px 0 !important;
+        padding: 4px 0 !important;
     }
     div[data-baseweb="tab-border"] {
         display: none !important;
@@ -281,36 +281,52 @@ st.markdown(
         border-radius: 999px !important;
     }
     button[data-baseweb="tab"] {
-        background-color: #061833 !important;
-        border: 1.5px solid rgba(186, 230, 253, 0.75) !important;
-        border-radius: 10px 10px 4px 4px !important;
-        padding: 0.75rem 1.35rem !important;
-        box-shadow: 0 6px 14px rgba(2, 10, 24, 0.32) !important;
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        border: 1.5px solid rgba(15, 23, 42, 0.25) !important;
+        border-radius: 10px !important;
+        padding: 0.72rem 1.35rem !important;
+        box-shadow: 0 4px 12px rgba(2, 10, 24, 0.18) !important;
         transition: all 0.16s ease !important;
-    }
-    button[data-baseweb="tab"]:hover {
-        background-color: #0e2e5c !important;
-        border-color: #ffffff !important;
     }
     button[data-baseweb="tab"] p,
     button[data-baseweb="tab"] span,
     button[data-baseweb="tab"] div {
-        color: #f8fafc !important;
-        -webkit-text-fill-color: #f8fafc !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
         font-weight: 700 !important;
         font-size: 1.02rem !important;
     }
+    button[data-baseweb="tab"]:hover {
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.55) !important;
+    }
+    button[data-baseweb="tab"]:hover p,
+    button[data-baseweb="tab"]:hover span,
+    button[data-baseweb="tab"]:hover div {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
     button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(135deg, #0f3d7a 0%, #1d5ec4 100%) !important;
-        border: 2px solid #ffffff !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1.5px solid rgba(239, 68, 68, 0.75) !important;
         border-bottom: 4px solid #ef4444 !important;
-        box-shadow: 0 10px 22px rgba(2, 12, 28, 0.45) !important;
+        box-shadow: 0 8px 20px rgba(2, 12, 28, 0.28) !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] p,
     button[data-baseweb="tab"][aria-selected="true"] span,
     button[data-baseweb="tab"][aria-selected="true"] div {
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
+        color: #ef4444 !important;
+        -webkit-text-fill-color: #ef4444 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"]:hover {
+        background: rgba(15, 23, 42, 0.35) !important;
+        border-bottom: 4px solid #ef4444 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"]:hover p,
+    button[data-baseweb="tab"][aria-selected="true"]:hover span,
+    button[data-baseweb="tab"][aria-selected="true"]:hover div {
+        color: #ef4444 !important;
+        -webkit-text-fill-color: #ef4444 !important;
     }
     [data-testid="stTabPanel"] h2,
     [data-testid="stTabPanel"] h3 {
