@@ -305,6 +305,16 @@ st.markdown(
         padding: 2px !important;
         border-radius: 50% !important;
     }
+    [data-testid="stDataFrame"] [data-testid="stElementToolbar"] button[title*="CSV"],
+    [data-testid="stDataFrame"] [data-testid="stElementToolbar"] button[aria-label*="CSV"],
+    [data-testid="stDataFrame"] [data-testid="stElementToolbar"] a[download$=".csv"],
+    [data-testid="stDataFrame"] div[role="toolbar"] button[title*="CSV"],
+    [data-testid="stDataFrame"] div[role="toolbar"] button[aria-label*="CSV"],
+    [data-testid="stDataFrame"] div[role="toolbar"] a[download$=".csv"],
+    [data-testid="stElementToolbarButton"][title*="CSV"],
+    [data-testid="stElementToolbarButton"][aria-label*="CSV"] {
+        display: none !important;
+    }
 </style>
 """,
     unsafe_allow_html=True,
@@ -406,7 +416,12 @@ def tampilkan_dashboard_admin():
         with col_title:
             st.subheader("Data Responden")
         try:
-            res_resp = supabase.table("responden").select("id, nama, nik, no_hp, alamat").order("id", desc=True).execute()
+            res_resp = (
+                supabase.table("responden")
+                .select("id, nama, nik, no_hp, alamat")
+                .order("id", desc=True)
+                .execute()
+            )
             data_resp = res_resp.data if res_resp.data else []
         except Exception as e:
             data_resp = []
