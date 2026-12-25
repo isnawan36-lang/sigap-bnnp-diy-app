@@ -263,58 +263,61 @@ st.markdown(
         margin-top: -0.25rem;
         margin-bottom: 0.95rem;
     }
+    .stTabs [data-baseweb="tab-list"],
     [data-testid="stTabs"] [data-baseweb="tab-list"] {
         display: flex !important;
-        flex-wrap: wrap !important;
+        flex-direction: row !important;
         gap: 12px !important;
-        border-bottom: none !important;
         border: none !important;
+        border-bottom: none !important;
         background: transparent !important;
         margin-bottom: 1.25rem !important;
-        padding: 0 !important;
+        padding: 4px 0 !important;
     }
+    .stTabs [data-baseweb="tab-border"],
+    .stTabs [data-baseweb="tab-highlight"],
     [data-testid="stTabs"] [data-baseweb="tab-border"],
     [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
         display: none !important;
-        background: transparent !important;
+        opacity: 0 !important;
         height: 0 !important;
+        background: transparent !important;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"] {
-        flex: 1 1 220px !important;
-        min-width: 200px !important;
+    .stTabs button[role="tab"],
+    [data-testid="stTabs"] button[role="tab"] {
+        flex: 1 1 0 !important;
         justify-content: center !important;
-        background: #071c3a !important;
-        border: 1.5px solid #60a5fa !important;
-        border-bottom: 1.5px solid #60a5fa !important;
+        align-items: center !important;
+        background-color: #061833 !important;
+        background-image: none !important;
+        border: 2px solid #60a5fa !important;
         border-radius: 12px !important;
         padding: 0.85rem 1.2rem !important;
-        box-shadow: 0 6px 16px rgba(3, 12, 28, 0.32) !important;
-        transition: all 0.18s ease !important;
+        box-shadow: 0 6px 16px rgba(2, 10, 24, 0.35) !important;
         white-space: nowrap !important;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"]:hover {
-        background: #0f3261 !important;
+    .stTabs button[role="tab"]:hover,
+    [data-testid="stTabs"] button[role="tab"]:hover {
+        background-color: #0f3261 !important;
         border-color: #bae6fd !important;
-        transform: translateY(-1px);
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"] p,
-    [data-testid="stTabs"] button[data-baseweb="tab"] span,
-    [data-testid="stTabs"] button[data-baseweb="tab"] div {
-        color: #f1f5f9 !important;
-        -webkit-text-fill-color: #f1f5f9 !important;
+    .stTabs button[role="tab"] *,
+    [data-testid="stTabs"] button[role="tab"] * {
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
         font-weight: 700 !important;
         font-size: 1rem !important;
         white-space: nowrap !important;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
-        border: 2px solid #e0f2fe !important;
-        border-bottom: 2px solid #e0f2fe !important;
-        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45) !important;
+    .stTabs button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        background-color: #0284c7 !important;
+        background-image: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+        border: 2px solid #ffffff !important;
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.5) !important;
     }
-    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
-    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] span,
-    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] div {
+    .stTabs button[role="tab"][aria-selected="true"] *,
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
     }
