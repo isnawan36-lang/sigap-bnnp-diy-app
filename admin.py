@@ -1,28 +1,13 @@
 import base64
-from datetime import datetime, timedelta
 import hashlib
 import io
+import os
 from pathlib import Path
-from PIL import Image
-import extra_streamlit_components as stx
+import time
 import pandas as pd
+from PIL import Image
 import streamlit as st
 from supabase import Client, create_client
-
-SUPABASE_URL = "https://dgtsaqfwluqpjvohhxar.supabase.co"
-SUPABASE_KEY = "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa"
-
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "admin123"
-ADMIN_COOKIE_NAME = "sigap_bnnp_admin_session"
-ADMIN_SESSION_TOKEN = hashlib.sha256(
-    f"sigap-bnnp-diy-admin|{ADMIN_USERNAME}|{ADMIN_PASSWORD}".encode("utf-8")
-).hexdigest()
-
-try:
-    supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-except Exception as e:
-    st.error(f"Gagal inisialisasi Supabase: {e}")
 
 
 def cari_logo_bnn() -> str | None:
@@ -62,8 +47,9 @@ def muat_logo_base64() -> tuple[str | None, str]:
     ext = Path(logo_path).suffix.lower().lstrip(".")
     mime_ext = "jpeg" if ext == "jpg" else (ext or "png")
     try:
-        img_bytes = Path(logo_path).read_bytes()
-        return base64.b64encode(img_bytes).decode("utf-8"), mime_ext
+        with open(logo_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        return encoded, mime_ext
     except Exception:
         return None, "png"
 
@@ -93,522 +79,462 @@ def muat_avatar_admin_bnn():
 
 
 ikon_bnn_app = muat_ikon_bnn()
+avatar_admin_bnn = muat_avatar_admin_bnn()
 
 st.set_page_config(
     page_title="Panel Admin - SIGAP BNNP DIY",
     page_icon=ikon_bnn_app,
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-if "admin_logged_in" not in st.session_state:
-    st.session_state.admin_logged_in = False
-if "admin_logged_out" not in st.session_state:
-    st.session_state.admin_logged_out = False
 
-cookie_manager = stx.CookieManager(key="sigap_admin_cookie_mgr")
-
-
-def buat_file_excel(rows: list[dict], sheet_name: str) -> tuple[bytes, str, str]:
-    df = pd.DataFrame(rows)
-    output = io.BytesIO()
+def baca_secret(nama: str, fallback: str) -> str:
     try:
-        with pd.ExcelWriter(output, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False, sheet_name=sheet_name[:31])
-        return (
-            output.getvalue(),
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "xlsx",
-        )
-    except Exception:
-        csv_bytes = df.to_csv(index=False).encode("utf-8-sig")
-        return csv_bytes, "text/csv", "csv"
-
-
-def render_tabel_dengan_download(rows: list[dict], judul: str, sheet_name: str, prefix_file: str, key_suffix: str):
-    col_judul, col_dl = st.columns([4.5, 1.5])
-    with col_judul:
-        st.subheader(judul)
-    with col_dl:
-        excel_bytes, mime_type, ext = buat_file_excel(rows, sheet_name)
-        tgl = datetime.now().strftime("%Y%m%d_%H%M")
-        nama_file = f"{prefix_file}_{tgl}.{ext}"
-        st.download_button(
-            label="Download Excel",
-            data=excel_bytes,
-            file_name=nama_file,
-            mime=mime_type,
-            use_container_width=True,
-            key=f"dl_{key_suffix}",
-        )
-    st.dataframe(rows, use_container_width=True)
-
-
-def tampilkan_banner_login():
-    st.markdown(
-        """
-        <style>
-            .stApp,
-            [data-testid="stAppViewContainer"] {
-                background:
-                    radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.25) 0%, transparent 40%),
-                    radial-gradient(circle at 86% 80%, rgba(29, 78, 216, 0.42) 0%, transparent 45%),
-                    linear-gradient(135deg, #051329 0%, #0d2a56 50%, #16448a 100%) !important;
-                min-height: 100vh;
-            }
-            [data-testid="stAppViewContainer"]::before {
-                content: "";
-                position: fixed;
-                inset: 0;
-                background-image:
-                    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.07) 0 150px, transparent 151px),
-                    radial-gradient(circle at 16% 84%, rgba(56, 189, 248, 0.12) 0 185px, transparent 186px);
-                pointer-events: none;
-                z-index: 0;
-            }
-            [data-testid="stHeader"] {
-                background: transparent !important;
-            }
-            .admin-login-banner {
-                background: linear-gradient(135deg, rgba(5, 19, 41, 0.92) 0%, rgba(13, 42, 86, 0.92) 60%, rgba(22, 68, 138, 0.9) 100%);
-                padding: 1.35rem 1.85rem;
-                border-radius: 16px;
-                color: #ffffff;
-                margin-bottom: 1.5rem;
-                border: 1px solid rgba(125, 211, 252, 0.25);
-                border-bottom: 4px solid #38bdf8;
-                box-shadow: 0 14px 32px rgba(2, 10, 24, 0.38);
-                display: flex;
-                align-items: center;
-                gap: 20px;
-                position: relative;
-                z-index: 1;
-            }
-            .admin-login-banner img.bnn-logo {
-                width: 112px;
-                height: 112px;
-                object-fit: contain;
-                flex-shrink: 0;
-                filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
-            }
-            .admin-login-banner-text {
-                display: flex;
-                flex-direction: column;
-                gap: 0px;
-            }
-            .admin-login-banner h1 {
-                margin: 0;
-                font-size: 2.15rem;
-                font-weight: 800;
-                letter-spacing: 0.4px;
-                line-height: 1.08;
-                color: #ffffff;
-            }
-            .admin-login-subtitle {
-                margin: 0;
-                color: #e2e8f0;
-                font-size: 1.12rem;
-                font-weight: 500;
-                line-height: 1.2;
-            }
-            .admin-login-address {
-                margin: 3px 0 0 0;
-                color: #cbd5e1;
-                font-size: 0.86rem;
-                line-height: 1.25;
-            }
-            .admin-auth-shell {
-                position: relative;
-                z-index: 1;
-            }
-            div[data-testid="stForm"] {
-                background: rgba(255, 255, 255, 0.97);
-                padding: 1.55rem 1.65rem;
-                border-radius: 16px;
-                border: 1px solid rgba(255, 255, 255, 0.55);
-                border-top: 5px solid #0f2c52;
-                box-shadow: 0 18px 40px rgba(3, 12, 28, 0.38);
-            }
-            .admin-kicker {
-                display: inline-block;
-                font-size: 0.76rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.8px;
-                color: #ffffff;
-                background: linear-gradient(90deg, #0f2c52 0%, #1d5ca3 100%);
-                padding: 3px 11px;
-                border-radius: 999px;
-                margin-bottom: 0.45rem;
-            }
-            .admin-title-light {
-                color: #ffffff !important;
-                margin-top: 0 !important;
-            }
-            .admin-login-card-sub {
-                color: #dbeafe;
-                font-size: 0.9rem;
-                margin-top: -0.25rem;
-                margin-bottom: 0.95rem;
-            }
-            .stButton>button[kind="primary"] {
-                background: linear-gradient(135deg, #071b33 0%, #1d5ca3 100%);
-                color: #ffffff;
-                border: none;
-                border-radius: 9px;
-                font-weight: 600;
-                padding: 0.58rem 1rem;
-                box-shadow: 0 6px 16px rgba(7, 27, 51, 0.32);
-            }
-            .stButton>button[kind="primary"]:hover {
-                background: linear-gradient(135deg, #0f2c52 0%, #2563eb 100%);
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    b64_img, mime_ext = muat_logo_base64()
-    if b64_img:
-        logo_html = f'<img class="bnn-logo" src="data:image/{mime_ext};base64,{b64_img}" alt="Logo BNN">'
-    else:
-        logo_html = '<img class="bnn-logo" src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png" alt="Logo BNN">'
-
-    st.markdown(
-        f"""
-        <div class="admin-login-banner">
-            {logo_html}
-            <div class="admin-login-banner-text">
-                <h1>SIGAP BNNP DIY</h1>
-                <p class="admin-login-subtitle">Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
-                <p class="admin-login-address">Jalan Brigjen Katamso (Komplek Perkantoran Selatan Purawisata), Mergangsan, Yogyakarta 55165</p>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-def set_admin_session():
-    st.session_state.admin_logged_in = True
-    st.session_state.admin_logged_out = False
-    try:
-        st.query_params["admin_auth"] = ADMIN_SESSION_TOKEN
+        if nama in st.secrets and st.secrets[nama]:
+            return str(st.secrets[nama]).strip()
     except Exception:
         pass
+    return os.getenv(nama, fallback).strip()
+
+
+SUPABASE_URL = baca_secret("SUPABASE_URL", "https://dgtsaqfwluqpjvohhxar.supabase.co")
+SUPABASE_KEY = baca_secret("SUPABASE_KEY", "sb_publishable_AKg2-10-p2l06c6-2Q2Szg_ECnSWafa")
+ADMIN_USER = baca_secret("ADMIN_USER", "admin")
+ADMIN_PASS = baca_secret("ADMIN_PASS", "bnnpdiy2026")
+ADMIN_TOKEN_SALT = baca_secret("ADMIN_TOKEN_SALT", "sigap-bnnp-diy-admin-session")
+
+
+@st.cache_resource
+def init_supabase() -> Client:
+    return create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+supabase = init_supabase()
+
+
+def buat_token_admin(username: str) -> str:
+    raw = f"{username}:{ADMIN_PASS}:{ADMIN_TOKEN_SALT}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def simpan_sesi_admin(username: str):
+    token = buat_token_admin(username)
+    st.session_state["admin_logged_in"] = True
+    st.session_state["admin_user"] = username
+    st.session_state["admin_just_logged_out"] = False
     try:
-        expires = datetime.utcnow() + timedelta(days=7)
-        cookie_manager.set(
-            ADMIN_COOKIE_NAME,
-            ADMIN_SESSION_TOKEN,
-            expires_at=expires,
-            key="set_admin_auth_cookie",
-        )
+        st.query_params["admin_auth"] = token
     except Exception:
         pass
 
 
-def clear_admin_session():
-    st.session_state.admin_logged_in = False
-    st.session_state.admin_logged_out = True
+def logout_admin():
+    st.session_state["admin_just_logged_out"] = True
+    st.session_state["admin_logged_in"] = False
+    st.session_state["admin_user"] = None
     try:
         if "admin_auth" in st.query_params:
             del st.query_params["admin_auth"]
     except Exception:
         pass
-    try:
-        cookie_manager.delete(ADMIN_COOKIE_NAME, key="del_admin_auth_cookie")
-    except Exception:
-        pass
 
 
-def restore_admin_session():
-    if st.session_state.admin_logged_in or st.session_state.admin_logged_out:
+def pulihkan_sesi_admin():
+    if st.session_state.get("admin_logged_in"):
         return
-
+    if st.session_state.get("admin_just_logged_out"):
+        return
     try:
-        qp_token = st.query_params.get("admin_auth")
-        if qp_token == ADMIN_SESSION_TOKEN:
-            st.session_state.admin_logged_in = True
-            return
+        token_qp = str(st.query_params.get("admin_auth") or "").strip()
     except Exception:
-        pass
+        token_qp = ""
+    if token_qp and token_qp == buat_token_admin(ADMIN_USER):
+        st.session_state["admin_logged_in"] = True
+        st.session_state["admin_user"] = ADMIN_USER
 
+
+if "admin_logged_in" not in st.session_state:
+    st.session_state.admin_logged_in = False
+if "admin_user" not in st.session_state:
+    st.session_state.admin_user = None
+if "admin_just_logged_out" not in st.session_state:
+    st.session_state.admin_just_logged_out = False
+
+pulihkan_sesi_admin()
+
+st.markdown(
+    """
+<style>
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.25) 0%, transparent 38%),
+            radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.4) 0%, transparent 45%),
+            linear-gradient(135deg, #071936 0%, #123b7a 48%, #1d5ec4 100%) !important;
+        min-height: 100vh;
+    }
+    [data-testid="stHeader"] {
+        background: transparent !important;
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #061630 0%, #0b244a 100%) !important;
+        border-right: 1px solid rgba(147, 197, 253, 0.22);
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label {
+        color: #f8fafc !important;
+    }
+    .sidebar-logo-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0.4rem 0 0.8rem 0;
+    }
+    .sidebar-logo-wrap img {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        margin-bottom: 0.55rem;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    }
+    .sidebar-admin-title {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+    }
+    .admin-header-banner {
+        background: linear-gradient(135deg, rgba(6, 20, 44, 0.94) 0%, rgba(15, 44, 82, 0.94) 65%, rgba(25, 71, 125, 0.92) 100%);
+        padding: 1.2rem 1.65rem;
+        border-radius: 16px;
+        color: #ffffff;
+        margin-bottom: 1.35rem;
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        border-bottom: 4px solid #38bdf8;
+        box-shadow: 0 14px 32px rgba(3, 12, 28, 0.35);
+    }
+    .admin-header-banner h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .admin-header-banner p {
+        margin: 4px 0 0 0;
+        color: #dbeafe;
+        font-size: 1.05rem;
+    }
+    div[data-testid="stForm"] {
+        background: rgba(255, 255, 255, 0.97);
+        padding: 1.55rem 1.65rem;
+        border-radius: 16px;
+        border-top: 5px solid #1d5ec4;
+        box-shadow: 0 18px 40px rgba(4, 15, 36, 0.35);
+    }
+    div[data-baseweb="tab-list"] {
+        display: flex !important;
+        gap: 12px !important;
+        border-bottom: none !important;
+        margin-bottom: 1.15rem !important;
+    }
+    div[data-baseweb="tab-border"] {
+        display: none !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        background-color: #ef4444 !important;
+        height: 4px !important;
+        border-radius: 999px !important;
+    }
+    button[data-baseweb="tab"] {
+        background-color: rgba(255, 255, 255, 0.94) !important;
+        border: 1.5px solid rgba(15, 23, 42, 0.3) !important;
+        border-radius: 10px !important;
+        padding: 0.65rem 1.25rem !important;
+    }
+    button[data-baseweb="tab"] p,
+    button[data-baseweb="tab"] span {
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        font-weight: 700 !important;
+    }
+    button[data-baseweb="tab"]:hover {
+        background-color: rgba(15, 23, 42, 0.5) !important;
+    }
+    button[data-baseweb="tab"]:hover p,
+    button[data-baseweb="tab"]:hover span {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: rgba(255, 255, 255, 0.18) !important;
+        border: 1.5px solid rgba(239, 68, 68, 0.85) !important;
+        border-bottom: 4px solid #ef4444 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p,
+    button[data-baseweb="tab"][aria-selected="true"] span {
+        color: #ef4444 !important;
+        -webkit-text-fill-color: #ef4444 !important;
+    }
+    [data-testid="stTabPanel"] h2,
+    [data-testid="stTabPanel"] h3,
+    [data-testid="stTabPanel"] label,
+    [data-testid="stTabPanel"] p {
+        color: #f8fafc !important;
+    }
+    [data-testid="stDownloadButton"] button {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border: 1px solid #5eead4 !important;
+        border-radius: 9px !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stDownloadButton"] button:hover {
+        background: linear-gradient(135deg, #115e59 0%, #0f766e 100%) !important;
+    }
+    [data-testid="stChatMessageAvatarAssistant"] img {
+        object-fit: contain !important;
+        background-color: #ffffff !important;
+        padding: 2px !important;
+        border-radius: 50% !important;
+    }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+
+def buat_buffer_excel(df: pd.DataFrame, nama_sheet: str = "Data") -> tuple[bytes | None, str]:
     try:
-        cookie_token = cookie_manager.get(ADMIN_COOKIE_NAME)
-        if cookie_token == ADMIN_SESSION_TOKEN:
-            st.session_state.admin_logged_in = True
-            try:
-                st.query_params["admin_auth"] = ADMIN_SESSION_TOKEN
-            except Exception:
-                pass
-            st.rerun()
+        output = io.BytesIO()
+        with pd.ExcelWriter(output, engine="openpyxl") as writer:
+            df.to_excel(writer, index=False, sheet_name=nama_sheet[:31])
+        return output.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     except Exception:
-        pass
+        return None, ""
 
 
-def ambil_semua_konsultasi():
-    for kolom_urut in ("created_at", "id"):
-        try:
-            res = supabase.table("konsultasi").select("*").order(kolom_urut, desc=False).execute()
-            if res.data is not None:
-                return res.data
-        except Exception:
-            continue
-    res = supabase.table("konsultasi").select("*").execute()
-    return res.data or []
-
-
-def render_chat_box(responden_id, responden_nik, responden_nama=""):
-    nik_bersih = str(responden_nik or "").strip()
-    messages = []
-    admin_avatar = muat_avatar_admin_bnn()
-
-    try:
-        semua_pesan = ambil_semua_konsultasi()
-        for m in semua_pesan:
-            m_nik = str(m.get("nik") or "").strip()
-            m_resp_id = m.get("responden_id")
-            cocok_nik = bool(nik_bersih) and (m_nik == nik_bersih)
-            cocok_id = (
-                (responden_id is not None)
-                and (m_resp_id is not None)
-                and (str(m_resp_id).strip() == str(responden_id).strip())
-            )
-            if cocok_nik or cocok_id:
-                messages.append(m)
-    except Exception as e:
-        st.error(f"Gagal memuat riwayat percakapan: {e}")
-        messages = []
-
-    chat_container = st.container(height=350)
-    with chat_container:
-        if not messages:
-            st.info("Belum ada riwayat percakapan.")
-        for msg in messages:
-            sender = (msg.get("sender") or msg.get("pengirim") or "responden").lower()
-            role = "user" if sender == "responden" else "assistant"
-            avatar_role = "👤" if role == "user" else admin_avatar
-            name_label = "Responden" if sender == "responden" else "Admin BNNP"
-            isi_pesan = msg.get("pesan") or msg.get("message") or ""
-            with st.chat_message(role, avatar=avatar_role):
-                st.write(f"**{name_label}:** {isi_pesan}")
-
-    prompt = st.chat_input(
-        "Tulis balasan konsultasi di sini...",
-        key=f"chat_admin_{nik_bersih}_{responden_id}",
+def tampilkan_login_admin():
+    b64_img, mime_ext = muat_logo_base64()
+    logo_html = (
+        f'<img src="data:image/{mime_ext};base64,{b64_img}" alt="Logo BNN" style="width:92px;height:92px;object-fit:contain;">'
+        if b64_img
+        else '<img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png" alt="Logo BNN" style="width:92px;height:92px;object-fit:contain;">'
     )
-    if prompt and prompt.strip():
-        payload = {
-            "nik": nik_bersih,
-            "nama": responden_nama,
-            "sender": "admin",
-            "pengirim": "admin",
-            "pesan": prompt.strip(),
-        }
-        if responden_id is not None:
-            payload["responden_id"] = responden_id
 
-        try:
-            supabase.table("konsultasi").insert(payload).execute()
-            st.rerun()
-        except Exception as e:
-            st.error(f"Gagal mengirim balasan: {e}")
-
-
-restore_admin_session()
-
-if not st.session_state.admin_logged_in:
-    tampilkan_banner_login()
-
-    _, col_tengah, _ = st.columns([1, 1.35, 1])
-    with col_tengah:
-        st.markdown("<div class='admin-auth-shell'>", unsafe_allow_html=True)
-        st.markdown("<div class='admin-kicker'>Akses Petugas BNNP DIY</div>", unsafe_allow_html=True)
-        st.markdown("<h3 class='admin-title-light'>Masuk Akun Petugas</h3>", unsafe_allow_html=True)
-        st.markdown(
-            "<div class='admin-login-card-sub'>Kelola data responden, rekap hasil skrining, dan balasan konsultasi.</div>",
-            unsafe_allow_html=True,
-        )
-        with st.form("form_login_admin"):
-            username_admin = st.text_input("Username Admin", placeholder="Masukkan username admin")
-            password_admin = st.text_input("Password Admin", type="password", placeholder="Masukkan password admin")
-            submit_admin = st.form_submit_button("Login Admin", type="primary", use_container_width=True)
-
-        if submit_admin:
-            if username_admin == ADMIN_USERNAME and password_admin == ADMIN_PASSWORD:
-                set_admin_session()
-                st.success("Login Admin Berhasil!")
-                st.rerun()
-            else:
-                st.error("Username atau Password Admin salah!")
-        st.markdown("</div>", unsafe_allow_html=True)
-else:
     st.markdown(
-        """
-        <style>
-            .stApp,
-            [data-testid="stAppViewContainer"] {
-                background-color: #0f2c52 !important;
-                color: #ffffff !important;
-            }
-            [data-testid="stSidebar"] {
-                background-color: #071b33 !important;
-                color: #ffffff !important;
-                border-right: 1px solid #1e3f6b;
-            }
-            [data-testid="stHeader"] {
-                background-color: #0f2c52 !important;
-            }
-            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
-                color: #ffffff;
-            }
-            .sigap-title {
-                color: #ffffff !important;
-            }
-            .sigap-subtitle {
-                color: #cbd5e1 !important;
-            }
-            [data-testid="stSidebar"] button {
-                background-color: #134074 !important;
-                color: #ffffff !important;
-                border: 1px solid #3a7ca5 !important;
-            }
-            [data-testid="stSidebar"] button:hover {
-                background-color: #1d5ca3 !important;
-                color: #ffffff !important;
-                border: 1px solid #81c3d7 !important;
-            }
-            [data-testid="stDownloadButton"] button {
-                background: linear-gradient(135deg, #1d5ca3 0%, #2563eb 100%) !important;
-                color: #ffffff !important;
-                border: 1px solid #60a5fa !important;
-                border-radius: 8px !important;
-                font-weight: 600 !important;
-            }
-            [data-testid="stDownloadButton"] button:hover {
-                background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%) !important;
-                color: #ffffff !important;
-            }
-            [data-testid="stElementToolbarButton"][aria-label*="Fullscreen"],
-            [data-testid="stElementToolbarButton"][title*="Fullscreen"] {
-                display: none !important;
-            }
-            [data-testid="stChatMessageAvatarAssistant"] img {
-                object-fit: contain !important;
-                background-color: #ffffff !important;
-                padding: 2px !important;
-                border-radius: 50% !important;
-            }
-            [data-testid="stChatInput"],
-            [data-testid="stChatInput"] > div,
-            [data-testid="stChatInput"] div[data-baseweb="textarea"] {
-                background-color: #102a4c !important;
-                color: #f8fafc !important;
-                border-color: #3a7ca5 !important;
-            }
-            [data-testid="stChatInput"] textarea,
-            [data-testid="stChatInput"] input {
-                color: #f8fafc !important;
-                -webkit-text-fill-color: #f8fafc !important;
-                background-color: #102a4c !important;
-                caret-color: #ffffff !important;
-            }
-            [data-testid="stChatInput"] textarea::placeholder,
-            [data-testid="stChatInput"] input::placeholder {
-                color: #94a3b8 !important;
-                -webkit-text-fill-color: #94a3b8 !important;
-                opacity: 1 !important;
-            }
-            [data-testid="stChatInputSubmitButton"] button {
-                color: #ffffff !important;
-                background-color: #1d5ca3 !important;
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    logo_base64, _ = muat_logo_base64()
-
-    with st.sidebar:
-        st.markdown(
-            f"""
-            <div style="
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                margin-bottom: 1.2rem;
-            ">
-                <img src="data:image/png;base64,{logo_base64}" width="110" style="margin-bottom: 0.5rem;" />
-                <div style="font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: #ffffff;">
-                    Admin BNNP DIY
-                </div>
+        f"""
+        <div class="admin-header-banner" style="display:flex;align-items:center;gap:18px;">
+            {logo_html}
+            <div>
+                <h1>SIGAP BNNP DIY</h1>
+                <p>Panel Administrasi Skrining &amp; Konsultasi Klinik Seger Waras</p>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("Logout Admin", use_container_width=True):
-            clear_admin_session()
-            st.rerun()
-
-    st.markdown(
-        """
-        <div style="margin-bottom: 1rem;">
-            <h1 class="sigap-title" style="margin-bottom: 0.2rem;">SIGAP BNNP DIY</h1>
-            <p class="sigap-subtitle" style="font-size: 1.05rem; margin-top: 0;">
-                Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY
-            </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tab1, tab2, tab3 = st.tabs(["👥 Data Responden", "📊 Hasil Skrining", "💬 Balas Konsultasi"])
+    _, col_mid, _ = st.columns([1, 1.2, 1])
+    with col_mid:
+        st.markdown("<h3 style='color:#ffffff;'>Login Admin BNNP DIY</h3>", unsafe_allow_html=True)
+        with st.form("form_login_admin"):
+            username = st.text_input("Username Admin", placeholder="Masukkan username admin")
+            password = st.text_input("Kata Sandi Admin", type="password", placeholder="Masukkan kata sandi")
+            submit = st.form_submit_button("Masuk Panel Admin", type="primary", use_container_width=True)
 
-    with tab1:
-        res_user = supabase.table("responden").select("id, nama, nik, no_hp, alamat, created_at").execute()
-        if res_user.data:
-            render_tabel_dengan_download(
-                rows=res_user.data,
-                judul="Rekap Data Responden",
-                sheet_name="Data Responden",
-                prefix_file="rekap_data_responden",
-                key_suffix="responden",
-            )
-        else:
-            st.subheader("Rekap Data Responden")
-            st.info("Belum ada responden yang terdaftar.")
+            if submit:
+                if username.strip() == ADMIN_USER and password == ADMIN_PASS:
+                    simpan_sesi_admin(username.strip())
+                    st.success("Login admin berhasil!")
+                    time.sleep(0.4)
+                    st.rerun()
+                else:
+                    st.error("Username atau kata sandi admin salah.")
 
-    with tab2:
-        res_skrining = supabase.table("hasil_skrining").select("*").order("tanggal", desc=True).execute()
-        if res_skrining.data:
-            render_tabel_dengan_download(
-                rows=res_skrining.data,
-                judul="Rekap Hasil Skrining",
-                sheet_name="Hasil Skrining",
-                prefix_file="rekap_hasil_skrining",
-                key_suffix="skrining",
-            )
+
+def tampilkan_dashboard_admin():
+    b64_img, mime_ext = muat_logo_base64()
+    logo_html = (
+        f'<img src="data:image/{mime_ext};base64,{b64_img}" alt="Logo BNN">'
+        if b64_img
+        else '<img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png" alt="Logo BNN">'
+    )
+
+    with st.sidebar:
+        st.markdown(
+            f"""
+            <div class="sidebar-logo-wrap">
+                {logo_html}
+                <p class="sidebar-admin-title">Admin BNNP DIY</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.divider()
+        if st.button("Logout Admin", use_container_width=True, key="btn_logout_admin"):
+            logout_admin()
+            st.rerun()
+
+    st.markdown(
+        """
+        <div class="admin-header-banner">
+            <h1>SIGAP BNNP DIY</h1>
+            <p>Sistem Integrasi Skrining dan Analisis Penggunaan Narkotika BNNP DIY</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    tab_responden, tab_skrining, tab_konsultasi = st.tabs(
+        [
+            "👥 Data Responden",
+            "📊 Hasil Skrining",
+            "💬 Balas Konsultasi",
+        ]
+    )
+
+    with tab_responden:
+        col_title, col_dl = st.columns([4, 1.3])
+        with col_title:
+            st.subheader("Data Responden")
+        try:
+            res_resp = supabase.table("responden").select("id, nama, nik, no_hp, alamat").order("id", desc=True).execute()
+            data_resp = res_resp.data if res_resp.data else []
+        except Exception as e:
+            data_resp = []
+            st.error(f"Gagal memuat data responden: {e}")
+
+        df_resp = pd.DataFrame(data_resp)
+        with col_dl:
+            if not df_resp.empty:
+                excel_resp, mime_resp = buat_buffer_excel(df_resp, "Data Responden")
+                if excel_resp:
+                    st.download_button(
+                        label="Download Excel",
+                        data=excel_resp,
+                        file_name="data_responden_bnnp_diy.xlsx",
+                        mime=mime_resp,
+                        use_container_width=True,
+                        key="dl_excel_responden",
+                    )
+                else:
+                    st.caption("Install openpyxl untuk ekspor Excel.")
+
+        if df_resp.empty:
+            st.info("Belum ada data responden.")
         else:
+            st.dataframe(df_resp, use_container_width=True, hide_index=True)
+
+    with tab_skrining:
+        col_title, col_dl = st.columns([4, 1.3])
+        with col_title:
             st.subheader("Rekap Hasil Skrining")
-            st.info("Belum ada riwayat pengisian kuisioner.")
+        try:
+            res_skr = (
+                supabase.table("hasil_skrining")
+                .select("id, responden_id, nama, nik, skor, kategori, tanggal, alamat")
+                .order("id", desc=True)
+                .execute()
+            )
+            data_skr = res_skr.data if res_skr.data else []
+        except Exception as e:
+            data_skr = []
+            st.error(f"Gagal memuat hasil skrining: {e}")
 
-    with tab3:
-        st.subheader("Balas Chat Konsultasi")
-        res_user = supabase.table("responden").select("id, nama, nik").execute()
-        responden_list = res_user.data or []
+        df_skr = pd.DataFrame(data_skr)
+        with col_dl:
+            if not df_skr.empty:
+                excel_skr, mime_skr = buat_buffer_excel(df_skr, "Hasil Skrining")
+                if excel_skr:
+                    st.download_button(
+                        label="Download Excel",
+                        data=excel_skr,
+                        file_name="rekap_hasil_skrining_bnnp_diy.xlsx",
+                        mime=mime_skr,
+                        use_container_width=True,
+                        key="dl_excel_skrining",
+                    )
+                else:
+                    st.caption("Install openpyxl untuk ekspor Excel.")
 
-        if responden_list:
-            options = {f"{r['nama']} (NIK: {r['nik']})": r for r in responden_list}
-            selected_label = st.selectbox("Pilih Responden untuk berkonsultasi:", list(options.keys()))
-            selected_resp = options[selected_label]
-            selected_id = selected_resp.get("id")
-            selected_nik = selected_resp.get("nik")
-            selected_nama = selected_resp.get("nama", "")
-
-            st.divider()
-            render_chat_box(selected_id, selected_nik, selected_nama)
+        if df_skr.empty:
+            st.info("Belum ada data hasil skrining.")
         else:
-            st.info("Belum ada responden terdaftar untuk melakukan konsultasi.")
+            cari = st.text_input("Cari nama / NIK / kategori", placeholder="Ketik kata kunci...")
+            df_tampil = df_skr.copy()
+            if cari.strip():
+                q = cari.strip().lower()
+                mask = df_tampil.apply(
+                    lambda row: any(q in str(val).lower() for val in row.values),
+                    axis=1,
+                )
+                df_tampil = df_tampil[mask]
+            st.dataframe(df_tampil, use_container_width=True, hide_index=True)
+
+    with tab_konsultasi:
+        st.subheader("Balas Konsultasi Responden")
+        try:
+            res_kons = supabase.table("konsultasi").select("*").order("created_at", desc=False).execute()
+            pesan_semua = res_kons.data if res_kons.data else []
+        except Exception as e:
+            pesan_semua = []
+            st.error(f"Gagal memuat data konsultasi: {e}")
+
+        if not pesan_semua:
+            st.info("Belum ada pesan konsultasi dari responden.")
+        else:
+            daftar_nik = []
+            label_map = {}
+            for row in pesan_semua:
+                nik_val = str(row.get("nik") or "").strip()
+                nama_val = str(row.get("nama") or "Peserta").strip()
+                if nik_val and nik_val not in label_map:
+                    daftar_nik.append(nik_val)
+                    label_map[nik_val] = f"{nama_val} ({nik_val})"
+
+            nik_terpilih = st.selectbox(
+                "Pilih Responden",
+                options=daftar_nik,
+                format_func=lambda x: label_map.get(x, x),
+            )
+
+            pesan_resp = [p for p in pesan_semua if str(p.get("nik") or "").strip() == nik_terpilih]
+            for msg in pesan_resp:
+                pengirim = msg.get("pengirim", "responden")
+                isi = msg.get("pesan", "")
+                if pengirim == "admin":
+                    with st.chat_message("assistant", avatar=avatar_admin_bnn):
+                        st.markdown(f"**Admin BNNP DIY:**\n\n{isi}")
+                else:
+                    with st.chat_message("user", avatar="👤"):
+                        st.markdown(f"**{msg.get('nama', 'Responden')}:**\n\n{isi}")
+
+            balasan = st.chat_input("Tulis balasan konsultasi untuk responden ini...")
+            if balasan:
+                nama_target = label_map.get(nik_terpilih, "").split(" (")[0] or "Responden"
+                try:
+                    supabase.table("konsultasi").insert(
+                        {
+                            "nik": nik_terpilih,
+                            "nama": nama_target,
+                            "pengirim": "admin",
+                            "pesan": balasan.strip(),
+                        }
+                    ).execute()
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Gagal mengirim balasan: {e}")
+
+
+if st.session_state.admin_logged_in:
+    tampilkan_dashboard_admin()
+else:
+    tampilkan_login_admin()
