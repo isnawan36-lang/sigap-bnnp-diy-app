@@ -1,14 +1,88 @@
 import base64
 from datetime import datetime
+import io
 import os
 from pathlib import Path
 import time
+from PIL import Image
 import streamlit as st
 from supabase import Client, create_client
 
+
+def cari_logo_bnn() -> str | None:
+    base_dir = Path(__file__).resolve().parent
+    kandidat_relatif = [
+        "logo_bnn.png",
+        "logo_bnn.jpg",
+        "logo_bnn.jpeg",
+        "bnn.png",
+        "bnn.jpg",
+        "logo.png",
+        "logo.jpg",
+        "assets/logo_bnn.png",
+        "assets/bnn.png",
+        "assets/logo.png",
+        "images/logo_bnn.png",
+        "images/bnn.png",
+    ]
+    for rel in kandidat_relatif:
+        p = base_dir / rel
+        if p.exists() and p.is_file():
+            return str(p)
+
+    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+        for p in base_dir.rglob(ext):
+            nama_file = p.stem.lower()
+            if "bnn" in nama_file or "logo" in nama_file:
+                return str(p)
+    return None
+
+
+@st.cache_data
+def muat_logo_base64() -> tuple[str | None, str]:
+    logo_path = cari_logo_bnn()
+    if not logo_path:
+        return None, "png"
+    ext = Path(logo_path).suffix.lower().lstrip(".")
+    mime_ext = "jpeg" if ext == "jpg" else (ext or "png")
+    try:
+        with open(logo_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        return encoded, mime_ext
+    except Exception:
+        return None, "png"
+
+
+def muat_ikon_bnn():
+    b64_img, _ = muat_logo_base64()
+    if b64_img:
+        try:
+            raw_bytes = base64.b64decode(b64_img)
+            return Image.open(io.BytesIO(raw_bytes))
+        except Exception:
+            pass
+    logo_path = cari_logo_bnn()
+    if logo_path:
+        return logo_path
+    return "https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png"
+
+
+def muat_avatar_admin_bnn():
+    b64_img, mime_ext = muat_logo_base64()
+    if b64_img:
+        return f"data:image/{mime_ext};base64,{b64_img}"
+    logo_path = cari_logo_bnn()
+    if logo_path:
+        return logo_path
+    return "https://upload.wikimedia.org/wikipedia/commons/c/cf/Logo_BNN.png"
+
+
+ikon_bnn_app = muat_ikon_bnn()
+avatar_admin_bnn = muat_avatar_admin_bnn()
+
 st.set_page_config(
     page_title="SIGAP BNNP DIY - Responden",
-    page_icon="🛡️",
+    page_icon=ikon_bnn_app,
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -213,22 +287,16 @@ st.markdown(
     [data-testid="stTabPanel"] [data-testid="stMarkdownContainer"] p {
         color: #f8fafc !important;
     }
-    [data-testid="stAlert"],
-    [data-testid="stAlert"] div[role="alert"],
-    [data-baseweb="notification"] {
-        background-color: #e0f2fe !important;
-        border: 1px solid #38bdf8 !important;
+    [data-testid="stAlert"] {
+        background-color: rgba(6, 22, 48, 0.82) !important;
+        border: 1px solid rgba(56, 189, 248, 0.45) !important;
         border-radius: 10px !important;
-        color: #000000 !important;
+        color: #ffffff !important;
     }
     [data-testid="stAlert"] p,
     [data-testid="stAlert"] div,
-    [data-testid="stAlert"] span,
-    [data-testid="stTabPanel"] [data-testid="stAlert"] p,
-    [data-testid="stTabPanel"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
-        color: #000000 !important;
-        -webkit-text-fill-color: #000000 !important;
-        font-weight: 500 !important;
+    [data-testid="stAlert"] span {
+        color: #ffffff !important;
     }
     [data-testid="stRadio"] > div[role="radiogroup"] label {
         background: rgba(7, 25, 54, 0.55);
@@ -248,6 +316,12 @@ st.markdown(
     }
     [data-testid="stSelectbox"] > div > div * {
         color: #0f2c52 !important;
+    }
+    [data-testid="stChatMessageAvatarAssistant"] img {
+        object-fit: contain !important;
+        background-color: #ffffff !important;
+        padding: 2px !important;
+        border-radius: 50% !important;
     }
     .stButton>button[kind="primary"] {
         background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
@@ -279,50 +353,6 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-
-
-def cari_logo_bnn() -> str | None:
-    base_dir = Path(__file__).resolve().parent
-    kandidat_relatif = [
-        "logo_bnn.png",
-        "logo_bnn.jpg",
-        "logo_bnn.jpeg",
-        "bnn.png",
-        "bnn.jpg",
-        "logo.png",
-        "logo.jpg",
-        "assets/logo_bnn.png",
-        "assets/bnn.png",
-        "assets/logo.png",
-        "images/logo_bnn.png",
-        "images/bnn.png",
-    ]
-    for rel in kandidat_relatif:
-        p = base_dir / rel
-        if p.exists() and p.is_file():
-            return str(p)
-
-    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
-        for p in base_dir.rglob(ext):
-            nama_file = p.stem.lower()
-            if "bnn" in nama_file or "logo" in nama_file:
-                return str(p)
-    return None
-
-
-@st.cache_data
-def muat_logo_base64() -> tuple[str | None, str]:
-    logo_path = cari_logo_bnn()
-    if not logo_path:
-        return None, "png"
-    ext = Path(logo_path).suffix.lower().lstrip(".")
-    mime_ext = "jpeg" if ext == "jpg" else (ext or "png")
-    try:
-        with open(logo_path, "rb") as f:
-            encoded = base64.b64encode(f.read()).decode("utf-8")
-        return encoded, mime_ext
-    except Exception:
-        return None, "png"
 
 
 def tampilkan_banner():
@@ -367,8 +397,6 @@ def simpan_sesi_responden(user_data: dict):
     st.session_state["responden_data"] = user_data
     st.session_state["is_logged_in"] = True
     st.session_state["just_logged_out"] = False
-    # Simpan NIK ke URL agar sesi tetap aktif saat halaman di-refresh
-    st.query_params["nik"] = str(user_data.get("nik", "")).strip()
 
 
 def logout_responden():
@@ -377,8 +405,6 @@ def logout_responden():
     st.session_state["responden_data"] = None
     st.session_state["auth_mode"] = "login"
     st.session_state.pop("hasil_skrining_terakhir", None)
-    # Hapus parameter NIK dari URL saat logout
-    st.query_params.clear()
 
 
 if "is_logged_in" not in st.session_state:
@@ -389,24 +415,6 @@ if "auth_mode" not in st.session_state:
     st.session_state.auth_mode = "login"
 if "just_logged_out" not in st.session_state:
     st.session_state.just_logged_out = False
-
-# Pulihkan sesi login otomatis dari URL saat refresh (F5)
-if not st.session_state.is_logged_in and not st.session_state.just_logged_out:
-    nik_tersimpan = str(st.query_params.get("nik", "")).strip()
-    if nik_tersimpan:
-        try:
-            res_auto = (
-                supabase.table("responden")
-                .select("*")
-                .eq("nik", nik_tersimpan)
-                .execute()
-            )
-            if res_auto.data:
-                simpan_sesi_responden(res_auto.data[0])
-            else:
-                st.query_params.clear()
-        except Exception:
-            pass
 
 
 def tampilkan_halaman_auth():
@@ -639,12 +647,12 @@ def tampilkan_dashboard_responden():
         st.subheader("Dampak dan Masalah")
 
         questions_b3 = [
-            "Apakah Berdampak pada kesehatan, sosial, hukum, atau keuangan?",
-            "Apakah Merasa sakit jika tidak menggunakan zat tersebut?",
-            "Apakah Orang terdekat mengeluhkan perubahan sifat anda?",
-            "Apakah Anda pernah membawa, menyimpan, atau membeli zat ilegal di tempat-tempat yang berisiko tinggi??",
-            "Apakah Pernah terjerat pidana masalah narkotika?",
-            "Apakah Uang habis untuk zat dibanding kebutuhan pokok?",
+            "Berdampak pada kesehatan, sosial, hukum, atau keuangan?",
+            "Merasa sakit jika tidak menggunakan zat tersebut?",
+            "Orang terdekat mengeluhkan perubahan sifat anda?",
+            "Membawa/menyimpan zat di tempat berisiko tinggi?",
+            "Pernah terjerat pidana masalah narkotika?",
+            "Uang habis untuk zat dibanding kebutuhan pokok?",
         ]
 
         for i, q in enumerate(questions_b3):
@@ -732,7 +740,7 @@ def tampilkan_dashboard_responden():
                 pengirim = msg.get("pengirim", "responden")
                 isi = msg.get("pesan", "")
                 if pengirim == "admin":
-                    with st.chat_message("assistant", avatar="🛡️"):
+                    with st.chat_message("assistant", avatar=avatar_admin_bnn):
                         st.markdown(f"**Admin BNNP DIY:**\n\n{isi}")
                 else:
                     with st.chat_message("user", avatar="👤"):
