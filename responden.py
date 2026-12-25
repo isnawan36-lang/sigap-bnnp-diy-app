@@ -264,39 +264,53 @@ st.markdown(
         margin-bottom: 0.95rem;
     }
     [data-testid="stTabs"] [data-baseweb="tab-list"] {
-        gap: 12px;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
         border-bottom: none !important;
-        margin-bottom: 1.15rem;
-        flex-wrap: wrap;
+        border: none !important;
+        background: transparent !important;
+        margin-bottom: 1.25rem !important;
+        padding: 0 !important;
     }
+    [data-testid="stTabs"] [data-baseweb="tab-border"],
     [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
         display: none !important;
+        background: transparent !important;
+        height: 0 !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"] {
-        background: #061630 !important;
-        border: 1.5px solid rgba(147, 197, 253, 0.45) !important;
+        flex: 1 1 220px !important;
+        min-width: 200px !important;
+        justify-content: center !important;
+        background: #071c3a !important;
+        border: 1.5px solid #60a5fa !important;
+        border-bottom: 1.5px solid #60a5fa !important;
         border-radius: 12px !important;
-        padding: 0.75rem 1.35rem !important;
-        box-shadow: 0 6px 16px rgba(3, 12, 28, 0.28) !important;
+        padding: 0.85rem 1.2rem !important;
+        box-shadow: 0 6px 16px rgba(3, 12, 28, 0.32) !important;
         transition: all 0.18s ease !important;
+        white-space: nowrap !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"]:hover {
-        background: #0d2b57 !important;
-        border-color: #7dd3fc !important;
+        background: #0f3261 !important;
+        border-color: #bae6fd !important;
         transform: translateY(-1px);
     }
     [data-testid="stTabs"] button[data-baseweb="tab"] p,
     [data-testid="stTabs"] button[data-baseweb="tab"] span,
     [data-testid="stTabs"] button[data-baseweb="tab"] div {
-        color: #e2e8f0 !important;
-        -webkit-text-fill-color: #e2e8f0 !important;
+        color: #f1f5f9 !important;
+        -webkit-text-fill-color: #f1f5f9 !important;
         font-weight: 700 !important;
-        font-size: 0.98rem !important;
+        font-size: 1rem !important;
+        white-space: nowrap !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important;
-        border: 1.5px solid #bae6fd !important;
-        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.42) !important;
+        background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+        border: 2px solid #e0f2fe !important;
+        border-bottom: 2px solid #e0f2fe !important;
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45) !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] span,
@@ -672,9 +686,9 @@ def tampilkan_dashboard_responden():
 
     tab_skrining, tab_riwayat, tab_konsultasi = st.tabs(
         [
-            "📋 Kuesioner Skrining",
-            "📜 Riwayat Hasil Skrining",
-            "💬 Konsultasi Klinik Seger Waras",
+            "📋 Skrining",
+            "📜 Riwayat Hasil",
+            "💬 Konsultasi",
         ]
     )
 
@@ -832,7 +846,7 @@ def tampilkan_dashboard_responden():
 
         if not daftar_riwayat:
             st.markdown(
-                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Kuesioner Skrining</b> terlebih dahulu.</div>",
+                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Skrining</b> terlebih dahulu.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -848,7 +862,7 @@ def tampilkan_dashboard_responden():
                 tgl = item.get("tanggal", "-")
                 skor = item.get("skor", "-")
                 kat = item.get("kategori", "-")
-                badge_bg = "#15803d" if "Rendah" in str(kat) else ("#b45309" if "Sedang" in str(kat) else "#b91c1c")
+                badge_bg = "#15803d" if "Rendah" in str(kat) else ("#b45309" if "Sedang" in str(kat) else "#0369a1")
                 st.markdown(
                     f"""
                     <div class='riwayat-card'>
@@ -865,7 +879,7 @@ def tampilkan_dashboard_responden():
             st.dataframe(daftar_riwayat, use_container_width=True)
 
     with tab_konsultasi:
-        st.subheader("Ruang Konsultasi BNNP DIY")
+        st.subheader("Ruang Konsultasi Klinik Seger Waras BNNP DIY")
 
         try:
             riwayat = (
