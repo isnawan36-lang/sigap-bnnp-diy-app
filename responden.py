@@ -263,70 +263,46 @@ st.markdown(
         margin-top: -0.25rem;
         margin-bottom: 0.95rem;
     }
-    div[data-baseweb="tab-list"] {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 12px !important;
-        background: transparent !important;
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 12px;
         border-bottom: none !important;
-        margin-bottom: 1.2rem !important;
-        padding: 4px 0 !important;
+        margin-bottom: 1.15rem;
+        flex-wrap: wrap;
     }
-    div[data-baseweb="tab-border"] {
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
         display: none !important;
     }
-    div[data-baseweb="tab-highlight"] {
-        background-color: #ef4444 !important;
-        height: 4px !important;
-        border-radius: 999px !important;
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        background: #061630 !important;
+        border: 1.5px solid rgba(147, 197, 253, 0.45) !important;
+        border-radius: 12px !important;
+        padding: 0.75rem 1.35rem !important;
+        box-shadow: 0 6px 16px rgba(3, 12, 28, 0.28) !important;
+        transition: all 0.18s ease !important;
     }
-    button[data-baseweb="tab"] {
-        background-color: rgba(255, 255, 255, 0.92) !important;
-        border: 1.5px solid rgba(15, 23, 42, 0.25) !important;
-        border-radius: 10px !important;
-        padding: 0.72rem 1.35rem !important;
-        box-shadow: 0 4px 12px rgba(2, 10, 24, 0.18) !important;
-        transition: all 0.16s ease !important;
+    [data-testid="stTabs"] button[data-baseweb="tab"]:hover {
+        background: #0d2b57 !important;
+        border-color: #7dd3fc !important;
+        transform: translateY(-1px);
     }
-    button[data-baseweb="tab"] p,
-    button[data-baseweb="tab"] span,
-    button[data-baseweb="tab"] div {
-        color: #0f172a !important;
-        -webkit-text-fill-color: #0f172a !important;
+    [data-testid="stTabs"] button[data-baseweb="tab"] p,
+    [data-testid="stTabs"] button[data-baseweb="tab"] span,
+    [data-testid="stTabs"] button[data-baseweb="tab"] div {
+        color: #e2e8f0 !important;
+        -webkit-text-fill-color: #e2e8f0 !important;
         font-weight: 700 !important;
-        font-size: 1.02rem !important;
+        font-size: 0.98rem !important;
     }
-    button[data-baseweb="tab"]:hover {
-        background-color: rgba(15, 23, 42, 0.45) !important;
-        border-color: rgba(255, 255, 255, 0.55) !important;
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important;
+        border: 1.5px solid #bae6fd !important;
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.42) !important;
     }
-    button[data-baseweb="tab"]:hover p,
-    button[data-baseweb="tab"]:hover span,
-    button[data-baseweb="tab"]:hover div {
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] span,
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] div {
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background: rgba(255, 255, 255, 0.16) !important;
-        border: 1.5px solid rgba(239, 68, 68, 0.75) !important;
-        border-bottom: 4px solid #ef4444 !important;
-        box-shadow: 0 8px 20px rgba(2, 12, 28, 0.28) !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] p,
-    button[data-baseweb="tab"][aria-selected="true"] span,
-    button[data-baseweb="tab"][aria-selected="true"] div {
-        color: #ef4444 !important;
-        -webkit-text-fill-color: #ef4444 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"]:hover {
-        background: rgba(15, 23, 42, 0.35) !important;
-        border-bottom: 4px solid #ef4444 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"]:hover p,
-    button[data-baseweb="tab"][aria-selected="true"]:hover span,
-    button[data-baseweb="tab"][aria-selected="true"]:hover div {
-        color: #ef4444 !important;
-        -webkit-text-fill-color: #ef4444 !important;
     }
     [data-testid="stTabPanel"] h2,
     [data-testid="stTabPanel"] h3 {
@@ -696,9 +672,9 @@ def tampilkan_dashboard_responden():
 
     tab_skrining, tab_riwayat, tab_konsultasi = st.tabs(
         [
-            "📋 Skrining",
-            "📜 Riwayat Hasil",
-            "💬 Konsultasi",
+            "📋 Kuesioner Skrining",
+            "📜 Riwayat Hasil Skrining",
+            "💬 Konsultasi Klinik Seger Waras",
         ]
     )
 
@@ -856,7 +832,7 @@ def tampilkan_dashboard_responden():
 
         if not daftar_riwayat:
             st.markdown(
-                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Skrining</b> terlebih dahulu.</div>",
+                "<div class='info-box-dark'>ℹ️ Belum ada riwayat hasil skrining yang tersimpan. Silakan isi tab <b>Kuesioner Skrining</b> terlebih dahulu.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -872,7 +848,7 @@ def tampilkan_dashboard_responden():
                 tgl = item.get("tanggal", "-")
                 skor = item.get("skor", "-")
                 kat = item.get("kategori", "-")
-                badge_bg = "#15803d" if "Rendah" in str(kat) else ("#b45309" if "Sedang" in str(kat) else "#0369a1")
+                badge_bg = "#15803d" if "Rendah" in str(kat) else ("#b45309" if "Sedang" in str(kat) else "#b91c1c")
                 st.markdown(
                     f"""
                     <div class='riwayat-card'>
@@ -889,7 +865,7 @@ def tampilkan_dashboard_responden():
             st.dataframe(daftar_riwayat, use_container_width=True)
 
     with tab_konsultasi:
-        st.subheader("Ruang Konsultasi Klinik Seger Waras BNNP DIY")
+        st.subheader("Ruang Konsultasi BNNP DIY")
 
         try:
             riwayat = (
